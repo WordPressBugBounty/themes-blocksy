@@ -1,14 +1,26 @@
 import { getCacheFor } from './responsive-desktop-menu'
+import { getRenderedMenuWidth } from './rendered-menu-width'
 
-const getItemWidthsFrom = (container) =>
+const getElementWidth = (el) => {
+	const cache = el.__id ? getCacheFor(el.__id) : null
+
+	if (cache) {
+		return getRenderedMenuWidth(cache)
+	}
+
+	return el.getBoundingClientRect().width
+}
+
+const getItemWidthsFrom = (container, nav = null) =>
 	[...container.querySelectorAll('[data-items] > [data-id]')]
-		.filter((el) => el.dataset.id.indexOf('menu') === -1)
+		.filter((el) => el !== nav)
+		.filter((el) => nav || el.dataset.id.indexOf('menu') === -1)
 		.reduce((sum, el) => {
 			let style = window.getComputedStyle(el)
 
 			return (
 				sum +
-				el.getBoundingClientRect().width +
+				getElementWidth(el) +
 				parseInt(style.getPropertyValue('margin-left')) +
 				parseInt(style.getPropertyValue('margin-right'))
 			)
@@ -81,12 +93,16 @@ const computeAvailableSpaceFor = (nav) => {
 			Math.max(
 				baseContainer.querySelector('[data-column="start"]')
 					? getItemWidthsFrom(
-							baseContainer.querySelector('[data-column="start"]')
+							baseContainer.querySelector(
+								'[data-column="start"]'
+							),
+							nav
 						)
 					: 0,
 				baseContainer.querySelector('[data-column="end"]')
 					? getItemWidthsFrom(
-							baseContainer.querySelector('[data-column="end"]')
+							baseContainer.querySelector('[data-column="end"]'),
+							nav
 						)
 					: 0
 			) *
@@ -98,11 +114,12 @@ const computeAvailableSpaceFor = (nav) => {
 		(baseWidth -
 			(baseContainer.querySelector('[data-column="middle"]')
 				? getItemWidthsFrom(
-						baseContainer.querySelector('[data-column="middle"]')
+						baseContainer.querySelector('[data-column="middle"]'),
+						nav
 					)
 				: 0)) /
 			2 -
-		getItemWidthsFrom(nav.closest('[data-column]'))
+		getItemWidthsFrom(nav.closest('[data-column]'), nav)
 	)
 }
 
@@ -113,7 +130,10 @@ export const getItemsDistribution = (nav) => {
 
 	let navStyle = window.getComputedStyle(nav)
 
-	const totalItemsWidth = getTotalItemsWidthFor(nav)
+	const totalItemsWidth = getCacheFor(nav.__id).itemsWidth.reduce(
+		(sum, n) => sum + n,
+		0
+	)
 
 	const navSideMargins =
 		parseInt(navStyle.getPropertyValue('margin-left')) +
@@ -124,7 +144,7 @@ export const getItemsDistribution = (nav) => {
 	if (!hasAnyOverlap) {
 		return {
 			fit: getCacheFor(nav.__id).children,
-			notFit: [],
+			notFit: []
 		}
 	}
 
@@ -140,7 +160,7 @@ export const getItemsDistribution = (nav) => {
 		.children.map((el, index) => {
 			return {
 				el,
-				width: itemsWidth[index],
+				width: itemsWidth[index]
 			}
 		})
 		.reduce((result, item) => {
@@ -152,8 +172,8 @@ export const getItemsDistribution = (nav) => {
 				...result,
 				{
 					...item,
-					width: item.width + result[result.length - 1].width,
-				},
+					width: item.width + result[result.length - 1].width
+				}
 			]
 		}, [])
 
@@ -177,6 +197,6 @@ export const getItemsDistribution = (nav) => {
 		fit: elsThatFit,
 		notFit: getCacheFor(nav.__id).children.filter((el) => {
 			return !elsThatFit.includes(el)
-		}),
+		})
 	}
 }

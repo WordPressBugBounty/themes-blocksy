@@ -106,7 +106,7 @@ const computeItemsWidth = (nav) => {
 	return Array.from(getNavRootEl(nav).children)
 		.filter(
 			(el) =>
-				!el.classList.contains('.more-items-container') &&
+				!el.classList.contains('more-items-container') &&
 				el.firstElementChild
 		)
 		.map((el) => countElWidth(el))
@@ -132,7 +132,7 @@ const maybeMakeCacheForAllNavs = (nav) => {
 
 		cacheInfo[nav.__id] = {
 			el: nav,
-			previousRenderedWidth: null,
+			renderedFitCount: null,
 			children: [
 				...Array.from(getNavRootEl(nav).children).filter(
 					(el) => !el.classList.contains('more-items-container')
@@ -142,49 +142,36 @@ const maybeMakeCacheForAllNavs = (nav) => {
 					? [
 							...getNavRootEl(nav).querySelector(
 								'.more-items-container .sub-menu'
-							).children,
+							).children
 						]
-					: []),
+					: [])
 			],
 			itemsWidth: computeItemsWidth(nav),
-			moreItemWidth: computeMoreItemWidth(nav),
+			moreItemWidth: computeMoreItemWidth(nav)
 		}
 
 		nav.dataset.responsive = 'yes'
 	})
 }
 
-new ResizeObserver(() => {
-	const els = [
-		...document.querySelectorAll(
-			'header [data-device="desktop"] [data-id^="menu"][data-responsive]'
-		),
-	]
-
-	els.map((nav) => mount(nav))
-}).observe(document.body)
-
 export const mount = (nav) => {
 	if (!getNavRootEl(nav)) {
 		return
 	}
 
-	maybeMakeCacheForAllNavs(nav)
-
-	if (
-		cacheInfo[nav.__id].previousRenderedWidth &&
-		cacheInfo[nav.__id].previousRenderedWidth === window.innerWidth
-	) {
-		return
-	}
-
-	cacheInfo[nav.__id].previousRenderedWidth = window.innerWidth
-
 	if (getCurrentScreen() !== 'desktop') {
 		return
 	}
 
+	maybeMakeCacheForAllNavs(nav)
+
 	let { fit, notFit } = getItemsDistribution(nav)
+
+	if (cacheInfo[nav.__id].renderedFitCount === fit.length) {
+		return
+	}
+
+	cacheInfo[nav.__id].renderedFitCount = fit.length
 
 	if (notFit.length === 0) {
 		if (nav.querySelector('.more-items-container')) {
@@ -278,7 +265,7 @@ const resetSubmenus = () => {
 	;[
 		...document.querySelectorAll(
 			'header [data-device="desktop"] [data-id*="menu"] > .menu'
-		),
+		)
 	].map((menu) => {
 		;[...menu.children]
 			.filter((el) => el.querySelector('.sub-menu'))

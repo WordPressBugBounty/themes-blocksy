@@ -161,3 +161,11 @@ function blocksy_get_search_post_type( $search_through = array() ) {
 
 	return $post_type;
 }
+
+function blocksy_sanitize_search_query( $query ) {
+	return str_replace(
+		array( '[', ']' ),
+		array( '&#091;', '&#093;' ),
+		$query
+	);
+}

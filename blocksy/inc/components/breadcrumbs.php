@@ -70,9 +70,12 @@ class BreadcrumbsBuilder {
 			0 => array(
 				'name' => blocksy_sanitize_html_for_display(
 					array(
-						'html' => blocksy_get_theme_mod(
-							'breadcrumb_home_text',
-							__( 'Home', 'blocksy' )
+						'html' => blocksy_translate_dynamic(
+							blocksy_get_theme_mod(
+								'breadcrumb_home_text',
+								__( 'Home', 'blocksy' )
+							),
+							'breadcrumb_home_text'
 						),
 					)
 				),
@@ -104,9 +107,11 @@ class BreadcrumbsBuilder {
 		} elseif ( is_search() ) {
 			$search = array();
 
+			$search_query = blocksy_sanitize_search_query( get_search_query() );
+
 			$search['type'] = 'search';
-			$search['name'] = __( 'Searching for:', 'blocksy' ) . ' ' . get_search_query();
-			$s              = '?s=' . get_search_query();
+			$search['name'] = __( 'Searching for:', 'blocksy' ) . ' ' . $search_query;
+			$s              = '?s=' . $search_query;
 			$search['url']  = home_url( '/' ) . $s;
 
 			$return[] = $search;
@@ -365,17 +370,18 @@ class BreadcrumbsBuilder {
 				&&
 				$woocommerce_wpml
 				&&
-				method_exists( $woocommerce_wpml, 'url_translation' )
+				isset( $woocommerce_wpml->url_translation )
+				&&
+				method_exists( $woocommerce_wpml->url_translation, 'get_woocommerce_product_base' )
 			) {
 				$product_base = $woocommerce_wpml->url_translation->get_woocommerce_product_base();
 
 				$shop_page_for_matching = get_post(
-					apply_filters(
-						'translate_object_id', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- third-party hook
+					blocksy_translate_post_id(
 						$shop_page_id,
-						'page',
-						true,
-						$sitepress->get_default_language()
+						array(
+							'language' => 'default',
+						)
 					)
 				);
 			}

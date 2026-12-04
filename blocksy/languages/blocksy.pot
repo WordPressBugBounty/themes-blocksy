@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-26 20:15+0000\n"
+"POT-Creation-Date: 2026-12-03 21:58+0000\n"
 "Project-Id-Version: undefined\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-KeywordsList: __;_e;_ex:1,2c;_n:1,2;_n_noop:1,2;_nx:1,2,4c;"
@@ -70,7 +70,7 @@ msgstr ""
 msgid "Search in category"
 msgstr ""
 
-#: searchform.php:468, inc/manager.php:255, inc/manager.php:258
+#: searchform.php:468, inc/manager.php:264, inc/manager.php:267
 msgid "No results"
 msgstr ""
 
@@ -142,50 +142,51 @@ msgstr ""
 msgid "Footer Widget Area "
 msgstr ""
 
-#: inc/manager.php:252
+#: inc/manager.php:261
 msgid "Show more"
 msgstr ""
 
-#: inc/manager.php:253
+#: inc/manager.php:262
 msgid "More"
 msgstr ""
 
-#: inc/manager.php:254
+#: inc/manager.php:263
 msgid "Search results"
 msgstr ""
 
-#: inc/manager.php:256
+#: inc/manager.php:265
 msgid "Search results closed."
 msgstr ""
 
-#: inc/manager.php:259, inc/manager.php:265
+#. translators: %s: number of search results.
+#: inc/manager.php:269, inc/manager.php:276
 msgid "You got %s result. Please press Tab to select it."
 msgid_plural "You got %s results. Please press Tab to select one."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/manager.php:273
+#: inc/manager.php:284
 msgid "In stock"
 msgstr ""
 
-#: inc/manager.php:274
+#: inc/manager.php:285
 msgid "Out of stock"
 msgstr ""
 
-#: inc/manager.php:277
+#: inc/manager.php:288
 msgid "Copied!"
 msgstr ""
 
-#: inc/manager.php:278
+#: inc/manager.php:289
 msgid "Failed to Copy"
 msgstr ""
 
-#: inc/manager.php:280, inc/components/menus.php:96,
+#: inc/manager.php:291, inc/components/menus.php:96,
 #: inc/components/menus.php:84, inc/components/menus.php:245
 msgid "Expand dropdown menu"
 msgstr ""
 
-#: inc/manager.php:281
+#: inc/manager.php:292
 msgid "Collapse dropdown menu"
 msgstr ""
 
@@ -294,7 +295,7 @@ msgstr ""
 msgid "Color %s"
 msgstr ""
 
-#: inc/classes/screen-manager.php:234, inc/components/breadcrumbs.php:461,
+#: inc/classes/screen-manager.php:234, inc/components/breadcrumbs.php:467,
 #: inc/options/general/posts-listing.php:14, inc/options/posts/blog.php:20
 msgid "Blog"
 msgstr ""
@@ -349,7 +350,7 @@ msgstr ""
 msgid "Go to top"
 msgstr ""
 
-#: inc/components/breadcrumbs.php:75, inc/components/hero/elements.php:224,
+#: inc/components/breadcrumbs.php:76, inc/components/hero/elements.php:224,
 #: inc/options/general/breadcrumbs.php:168,
 #: inc/options/general/page-title.php:140,
 #: inc/options/general/page-title.php:436
@@ -357,23 +358,23 @@ msgstr ""
 msgid "Home"
 msgstr ""
 
-#: inc/components/breadcrumbs.php:108
+#: inc/components/breadcrumbs.php:113
 msgid "Searching for:"
 msgstr ""
 
-#: inc/components/breadcrumbs.php:100
+#: inc/components/breadcrumbs.php:103
 msgid "404 Not found"
 msgstr ""
 
-#: inc/components/breadcrumbs.php:336, inc/components/breadcrumbs.php:693
+#: inc/components/breadcrumbs.php:341, inc/components/breadcrumbs.php:699
 msgid "No title"
 msgstr ""
 
-#: inc/components/breadcrumbs.php:392
+#: inc/components/breadcrumbs.php:398
 msgid "Shop"
 msgstr ""
 
-#: inc/components/breadcrumbs.php:709
+#: inc/components/breadcrumbs.php:715
 msgctxt "breadcrumb"
 msgid "Home"
 msgstr ""
@@ -423,33 +424,33 @@ msgstr ""
 msgid "No more products to load"
 msgstr ""
 
-#: inc/components/pagination.php:123, inc/options/general/pagination.php:64,
+#: inc/components/pagination.php:124, inc/options/general/pagination.php:64,
 #: inc/options/general/pagination.php:87
 msgid "Load More"
 msgstr ""
 
-#: inc/components/pagination.php:204
+#: inc/components/pagination.php:207
 msgid "Posts pagination"
 msgstr ""
 
-#: inc/components/pagination.php:207
+#: inc/components/pagination.php:210
 msgid "Search results pagination"
 msgstr ""
 
-#: inc/components/pagination.php:211
+#: inc/components/pagination.php:214
 msgid "Products pagination"
 msgstr ""
 
 #. translators: %s is the post type name.
-#: inc/components/pagination.php:221
+#: inc/components/pagination.php:224
 msgid "%s pagination"
 msgstr ""
 
-#: inc/components/pagination.php:245
+#: inc/components/pagination.php:248
 msgid "Prev"
 msgstr ""
 
-#: inc/components/pagination.php:247
+#: inc/components/pagination.php:250
 msgid "Next"
 msgstr ""
 
@@ -4696,11 +4697,11 @@ msgstr ""
 msgid "Log out"
 msgstr ""
 
-#: inc/components/woocommerce/common/sale-flash.php:13
+#: inc/components/woocommerce/common/sale-flash.php:14
 msgid "SALE"
 msgstr ""
 
-#: inc/components/woocommerce/common/stock-badge.php:34,
+#: inc/components/woocommerce/common/stock-badge.php:38,
 #: inc/options/woocommerce/general/product-badges.php:166
 msgid "SOLD OUT"
 msgstr ""

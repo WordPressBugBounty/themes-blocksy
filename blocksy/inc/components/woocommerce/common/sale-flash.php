@@ -8,9 +8,12 @@ add_filter(
 			return $text;
 		}
 
-		$text = blocksy_get_theme_mod(
-			'sale_badge_default_value',
-			__( 'SALE', 'blocksy' )
+		$text = blocksy_translate_dynamic(
+			blocksy_get_theme_mod(
+				'sale_badge_default_value',
+				__( 'SALE', 'blocksy' )
+			),
+			'sale_badge_default_value'
 		);
 
 		$default_text = $text;
@@ -18,7 +21,10 @@ add_filter(
 		if ( blocksy_get_theme_mod( 'sale_badge_value', 'default' ) === 'custom' ) {
 			$text = blocksy_sanitize_html_for_display(
 				array(
-					'html' => blocksy_get_theme_mod( 'sale_badge_custom_value', '-{value}%' ),
+					'html' => blocksy_translate_dynamic(
+						blocksy_get_theme_mod( 'sale_badge_custom_value', '-{value}%' ),
+						'sale_badge_custom_value'
+					),
 				)
 			);
 

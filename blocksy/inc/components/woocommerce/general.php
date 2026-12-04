@@ -441,7 +441,7 @@ add_filter(
 		$source_id = blocksy_translate_post_id(
 			$variation_id,
 			array(
-				'use_wpml_default_language_woo' => true,
+				'language' => 'default',
 			)
 		);
 

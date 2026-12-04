@@ -3,7 +3,7 @@
 class Blocksy_Manager {
 	public static $instance = null;
 
-	public $db = null;
+	public $db            = null;
 	public $db_versioning = null;
 
 	public $builder = null;
@@ -15,11 +15,11 @@ class Blocksy_Manager {
 
 	public $screen = null;
 
-	public $dynamic_css = null;
+	public $dynamic_css               = null;
 	public $dynamic_styles_descriptor = null;
-	public $woocommerce = null;
-	public $colors = null;
-	public $entity_id_picker = null;
+	public $woocommerce               = null;
+	public $colors                    = null;
+	public $entity_id_picker          = null;
 
 	public $companion = null;
 
@@ -35,7 +35,7 @@ class Blocksy_Manager {
 
 
 	public static function instance() {
-		if (is_null(self::$instance)) {
+		if ( is_null( self::$instance ) ) {
 			self::$instance = new self();
 		}
 
@@ -43,7 +43,7 @@ class Blocksy_Manager {
 	}
 
 	public function get_current_template() {
-		if (!$this->current_template) {
+		if ( ! $this->current_template ) {
 			// return apply_filters('template_include', '__DEFAULT__');
 		}
 
@@ -61,7 +61,7 @@ class Blocksy_Manager {
 
 		$this->companion = new \Blocksy\CompanionBridge();
 
-		$this->db = new \Blocksy\Database();
+		$this->db            = new \Blocksy\Database();
 		$this->db_versioning = new \Blocksy\DbVersioning();
 
 		$this->builder = new Blocksy_Customizer_Builder();
@@ -70,8 +70,8 @@ class Blocksy_Manager {
 		$this->footer_builder = new Blocksy_Footer_Builder();
 
 		$this->post_types = new \Blocksy\CustomPostTypes();
-		$this->screen = new Blocksy_Screen_Manager();
-		$this->colors = new \Blocksy\Colors();
+		$this->screen     = new Blocksy_Screen_Manager();
+		$this->colors     = new \Blocksy\Colors();
 
 		$this->archive = new \Blocksy\ArchiveLogic();
 
@@ -92,62 +92,60 @@ class Blocksy_Manager {
 
 		new \Blocksy\BlocksFallback();
 
-		add_action('customize_save_after', function () {
-			$i18n_manager = new Blocksy_Translations_Manager();
-			$i18n_manager->register_wpml_translation_keys();
-		});
+		add_action(
+			'customize_save',
+			function ( $obj ) {
+				if ( ! $obj ) {
+					return;
+				}
 
-		add_action('customize_save', function ($obj) {
-			if (! $obj) {
-				return;
-			}
+				$header_placements = $obj->get_setting( 'header_placements' );
 
-			$header_placements = $obj->get_setting('header_placements');
+				if ( $header_placements ) {
+					$current_value = $header_placements->post_value();
 
-			if ($header_placements) {
-				$current_value = $header_placements->post_value();
+					if ( $current_value ) {
+						unset( $current_value['__forced_static_header__'] );
+						unset( $current_value['__should_refresh_item__'] );
+						unset( $current_value['__should_refresh__'] );
 
-				if ($current_value) {
-					unset($current_value['__forced_static_header__']);
-					unset($current_value['__should_refresh_item__']);
-					unset($current_value['__should_refresh__']);
-
-					foreach ($current_value as $key => $value) {
-						if (floatval($key)) {
-							unset($current_value[$key]);
+						foreach ( $current_value as $key => $value ) {
+							if ( floatval( $key ) ) {
+								unset( $current_value[ $key ] );
+							}
 						}
-					}
 
-					$header_placements->manager->set_post_value(
-						'header_placements',
-						$current_value
-					);
+						$header_placements->manager->set_post_value(
+							'header_placements',
+							$current_value
+						);
+					}
+				}
+
+				$footer_placements = $obj->get_setting( 'footer_placements' );
+
+				if ( $footer_placements ) {
+					$current_value = $footer_placements->post_value();
+
+					if ( $current_value ) {
+						unset( $current_value['__forced_static_footer__'] );
+						unset( $current_value['__should_refresh__'] );
+						unset( $current_value['__should_refresh_item__'] );
+
+						foreach ( $current_value as $key => $value ) {
+							if ( floatval( $key ) ) {
+								unset( $current_value[ $key ] );
+							}
+						}
+
+						$footer_placements->manager->set_post_value(
+							'footer_placements',
+							$current_value
+						);
+					}
 				}
 			}
-
-			$footer_placements = $obj->get_setting('footer_placements');
-
-			if ($footer_placements) {
-				$current_value = $footer_placements->post_value();
-
-				if ($current_value) {
-					unset($current_value['__forced_static_footer__']);
-					unset($current_value['__should_refresh__']);
-					unset($current_value['__should_refresh_item__']);
-
-					foreach ($current_value as $key => $value) {
-						if (floatval($key)) {
-							unset($current_value[$key]);
-						}
-					}
-
-					$footer_placements->manager->set_post_value(
-						'footer_placements',
-						$current_value
-					);
-				}
-			}
-		});
+		);
 
 		// Wipe any caches that might have been computed before the WP action.
 		// These are usually custom the_content triggers that are ran on demand
@@ -160,35 +158,44 @@ class Blocksy_Manager {
 			PHP_INT_MAX
 		);
 
-		add_filter('block_parser_class', function () {
-			return 'Blocksy_WP_Block_Parser';
-		});
+		add_filter(
+			'block_parser_class',
+			function () {
+				return 'Blocksy_WP_Block_Parser';
+			}
+		);
 
-		add_filter('template_include', function ($template) {
-			$this->current_template = $template;
-			return $template;
-		}, 900000000);
+		add_filter(
+			'template_include',
+			function ( $template ) {
+				$this->current_template = $template;
+				return $template;
+			},
+			900000000
+		);
 
 		// WP 6.9 feature that loads core block assets separately.
 		// Fixed in WP 6.9.1-RC1, so we only need this workaround for earlier versions.
 		global $wp_version;
 
-		if (version_compare($wp_version, '6.9.1-RC1', '<')) {
-			add_filter('should_load_separate_core_block_assets', '__return_false');
+		if ( version_compare( $wp_version, '6.9.1-RC1', '<' ) ) {
+			add_filter( 'should_load_separate_core_block_assets', '__return_false' );
 		}
 
-		add_action('wp_enqueue_scripts', [$this, 'enqueue_scripts'], 10);
+		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_scripts' ), 10 );
 
 		add_action(
 			'wp_head',
 			function () {
-				if (! blocksy_has_dynamic_css_in_frontend()) {
+				if ( ! blocksy_has_dynamic_css_in_frontend() ) {
 					return;
 				}
 
-				$this->dynamic_css->load_frontend_css([
-					'descriptor' => $this->dynamic_styles_descriptor
-				]);
+				$this->dynamic_css->load_frontend_css(
+					array(
+						'descriptor' => $this->dynamic_styles_descriptor,
+					)
+				);
 			},
 			10
 		);
@@ -200,7 +207,7 @@ class Blocksy_Manager {
 	}
 
 	public function enqueue_scripts() {
-		if ($this->scripts_enqueued) {
+		if ( $this->scripts_enqueued ) {
 			return;
 		}
 
@@ -214,24 +221,24 @@ class Blocksy_Manager {
 			->dynamic_css
 			->get_dynamic_styles_descriptor();
 
-		$m->load_dynamic_google_fonts($this->dynamic_styles_descriptor['google_fonts']);
+		$m->load_dynamic_google_fonts( $this->dynamic_styles_descriptor['google_fonts'] );
 
 		$static_files = new Blocksy_Static_Css_Files();
-		$static_files->enqueue_static_files($theme);
+		$static_files->enqueue_static_files( $theme );
 
 		wp_register_script(
 			'ct-events',
 			get_template_directory_uri() . '/static/bundle/events.js',
-			[],
-			$theme->get('Version'),
+			array(),
+			$theme->get( 'Version' ),
 			true
 		);
 
 		wp_enqueue_script(
 			'ct-scripts',
 			get_template_directory_uri() . '/static/bundle/main.js',
-			[],
-			$theme->get('Version'),
+			array(),
+			$theme->get( 'Version' ),
 			true
 		);
 
@@ -242,127 +249,132 @@ class Blocksy_Manager {
 		 *
 		 * @param array $data The localized script data.
 		 */
-		$data = apply_filters('blocksy:general:ct-scripts-localizations', [
-			'ajax_url' => admin_url('admin-ajax.php'),
-			'public_url' => blocksy_cdn_url(
-				get_template_directory_uri() . '/static/bundle/'
-			),
-			'rest_url' => get_rest_url(),
-			'search_url' => get_search_link('QUERY_STRING'),
-			'show_more_text' => __('Show more', 'blocksy'),
-			'more_text' => __('More', 'blocksy'),
-			'search_live_results' => __('Search results', 'blocksy'),
-			'search_live_no_results' => __('No results', 'blocksy'),
-			'search_live_results_closed' => __('Search results closed.', 'blocksy'),
+		$data = apply_filters(
+			'blocksy:general:ct-scripts-localizations',
+			array(
+				'ajax_url'                       => admin_url( 'admin-ajax.php' ),
+				'public_url'                     => blocksy_cdn_url(
+					get_template_directory_uri() . '/static/bundle/'
+				),
+				'rest_url'                       => get_rest_url(),
+				'search_url'                     => get_search_link( 'QUERY_STRING' ),
+				'show_more_text'                 => __( 'Show more', 'blocksy' ),
+				'more_text'                      => __( 'More', 'blocksy' ),
+				'search_live_results'            => __( 'Search results', 'blocksy' ),
+				'search_live_no_results'         => __( 'No results', 'blocksy' ),
+				'search_live_results_closed'     => __( 'Search results closed.', 'blocksy' ),
 
-			'search_live_no_result' => __('No results', 'blocksy'),
-			'search_live_one_result' => _n(
-				'You got %s result. Please press Tab to select it.',
-				'You got %s results. Please press Tab to select one.',
-				1,
-				'blocksy'
-			),
-			'search_live_many_results' => _n(
-				'You got %s result. Please press Tab to select it.',
-				'You got %s results. Please press Tab to select one.',
-				5,
-				'blocksy'
-			),
-
-			'search_live_stock_status_texts' => [
-				'instock' => __('In stock', 'blocksy'),
-				'outofstock' => __('Out of stock', 'blocksy'),
-			],
-
-			'clipboard_copied' => __('Copied!', 'blocksy'),
-			'clipboard_failed' => __('Failed to Copy', 'blocksy'),
-
-			'expand_submenu' => __('Expand dropdown menu', 'blocksy'),
-			'collapse_submenu' => __('Collapse dropdown menu', 'blocksy'),
-
-			'dynamic_js_chunks' => blocksy_manager()->get_dynamic_js_chunks(),
-
-			'dynamic_styles' => [
-				'lazy_load' => add_query_arg(
-					'ver',
-					$theme->get('Version'),
-					blocksy_cdn_url(
-						get_template_directory_uri() . '/static/bundle/non-critical-styles.min.css'
-					)
+				'search_live_no_result'          => __( 'No results', 'blocksy' ),
+				// translators: %s: number of search results.
+				'search_live_one_result'         => _n(
+					'You got %s result. Please press Tab to select it.',
+					'You got %s results. Please press Tab to select one.',
+					1,
+					'blocksy'
+				),
+				// translators: %s: number of search results.
+				'search_live_many_results'       => _n(
+					'You got %s result. Please press Tab to select it.',
+					'You got %s results. Please press Tab to select one.',
+					5,
+					'blocksy'
 				),
 
-				'search_lazy' => add_query_arg(
-					'ver',
-					$theme->get('Version'),
-					blocksy_cdn_url(
-						get_template_directory_uri() . '/static/bundle/non-critical-search-styles.min.css'
-					)
+				'search_live_stock_status_texts' => array(
+					'instock'    => __( 'In stock', 'blocksy' ),
+					'outofstock' => __( 'Out of stock', 'blocksy' ),
 				),
 
-				'back_to_top' => add_query_arg(
-					'ver',
-					$theme->get('Version'),
-					blocksy_cdn_url(
-						get_template_directory_uri() . '/static/bundle/back-to-top.min.css'
-					)
-				)
-			],
+				'clipboard_copied'               => __( 'Copied!', 'blocksy' ),
+				'clipboard_failed'               => __( 'Failed to Copy', 'blocksy' ),
 
-			'dynamic_styles_selectors' => [
-				[
-					'selector' => '.ct-header-cart, #woo-cart-panel',
-					'url' => add_query_arg(
-						'ver',
-						$theme->get('Version'),
-						blocksy_cdn_url(
-							get_template_directory_uri() . '/static/bundle/cart-header-element-lazy.min.css'
-						)
-					)
-				],
+				'expand_submenu'                 => __( 'Expand dropdown menu', 'blocksy' ),
+				'collapse_submenu'               => __( 'Collapse dropdown menu', 'blocksy' ),
 
-				[
-					'selector' => '.flexy',
-					'url' => add_query_arg(
+				'dynamic_js_chunks'              => blocksy_manager()->get_dynamic_js_chunks(),
+
+				'dynamic_styles'                 => array(
+					'lazy_load'   => add_query_arg(
 						'ver',
-						$theme->get('Version'),
+						$theme->get( 'Version' ),
 						blocksy_cdn_url(
-							get_template_directory_uri() . '/static/bundle/flexy.min.css'
+							get_template_directory_uri() . '/static/bundle/non-critical-styles.min.css'
 						)
 					),
-				],
 
-				[
-					'selector' => '.ct-pagination',
-					'url' => add_query_arg(
+					'search_lazy' => add_query_arg(
 						'ver',
-						$theme->get('Version'),
+						$theme->get( 'Version' ),
 						blocksy_cdn_url(
-							get_template_directory_uri() . '/static/bundle/pagination.min.css'
+							get_template_directory_uri() . '/static/bundle/non-critical-search-styles.min.css'
 						)
 					),
-				]
-			]
-		]);
 
-		foreach ($data['dynamic_styles_selectors'] as $dynamic_style_index => $dynamic_style) {
-			if (strpos($dynamic_style['url'], 'ver=') !== false) {
+					'back_to_top' => add_query_arg(
+						'ver',
+						$theme->get( 'Version' ),
+						blocksy_cdn_url(
+							get_template_directory_uri() . '/static/bundle/back-to-top.min.css'
+						)
+					),
+				),
+
+				'dynamic_styles_selectors'       => array(
+					array(
+						'selector' => '.ct-header-cart, #woo-cart-panel',
+						'url'      => add_query_arg(
+							'ver',
+							$theme->get( 'Version' ),
+							blocksy_cdn_url(
+								get_template_directory_uri() . '/static/bundle/cart-header-element-lazy.min.css'
+							)
+						),
+					),
+
+					array(
+						'selector' => '.flexy',
+						'url'      => add_query_arg(
+							'ver',
+							$theme->get( 'Version' ),
+							blocksy_cdn_url(
+								get_template_directory_uri() . '/static/bundle/flexy.min.css'
+							)
+						),
+					),
+
+					array(
+						'selector' => '.ct-pagination',
+						'url'      => add_query_arg(
+							'ver',
+							$theme->get( 'Version' ),
+							blocksy_cdn_url(
+								get_template_directory_uri() . '/static/bundle/pagination.min.css'
+							)
+						),
+					),
+				),
+			)
+		);
+
+		foreach ( $data['dynamic_styles_selectors'] as $dynamic_style_index => $dynamic_style ) {
+			if ( strpos( $dynamic_style['url'], 'ver=' ) !== false ) {
 				continue;
 			}
 
-			$data['dynamic_styles_selectors'][$dynamic_style_index]['url'] = add_query_arg(
+			$data['dynamic_styles_selectors'][ $dynamic_style_index ]['url'] = add_query_arg(
 				'ver',
-				$theme->get('Version'),
+				$theme->get( 'Version' ),
 				$dynamic_style['url']
 			);
 		}
 
-		$maybe_current_language = blocksy_get_current_language('slug');
+		$maybe_current_language = blocksy_get_current_language( 'slug' );
 
-		if ($maybe_current_language !== '__NOT_KNOWN__') {
+		if ( \Blocksy\I18n\Provider::NOT_KNOWN !== $maybe_current_language ) {
 			$data['lang'] = $maybe_current_language;
 		}
 
-		if (is_customize_preview()) {
+		if ( is_customize_preview() ) {
 			$data['customizer_sync'] = blocksy_customizer_sync_data();
 		}
 
@@ -372,16 +384,16 @@ class Blocksy_Manager {
 			$data
 		);
 
-		if (defined('WP_DEBUG') && WP_DEBUG) {
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 			wp_localize_script(
 				'ct-scripts',
 				'WP_DEBUG',
-				['debug' => true]
+				array( 'debug' => true )
 			);
 		}
 
-		if (is_singular() && comments_open() && get_option('thread_comments')) {
-			wp_enqueue_script('comment-reply');
+		if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
+			wp_enqueue_script( 'comment-reply' );
 		}
 
 		/**
@@ -389,7 +401,7 @@ class Blocksy_Manager {
 		 *
 		 * @since 2.1.23
 		 */
-		do_action('blocksy:frontend:scripts-enqueued');
+		do_action( 'blocksy:frontend:scripts-enqueued' );
 	}
 
 	public function get_dynamic_js_chunks() {
@@ -402,65 +414,68 @@ class Blocksy_Manager {
 		 */
 		$all_chunks = apply_filters(
 			'blocksy:frontend:dynamic-js-chunks',
-			[]
+			array()
 		);
 
 		global $wp_scripts;
 
-		$theme = blocksy_get_wp_parent_theme();
-		$version = $theme->get('Version');
+		$theme   = blocksy_get_wp_parent_theme();
+		$version = $theme->get( 'Version' );
 
-		foreach ($all_chunks as $index => $chunk) {
-			if (isset($chunk['version'])) {
+		foreach ( $all_chunks as $index => $chunk ) {
+			if ( isset( $chunk['version'] ) ) {
 				$version = $chunk['version'];
 			}
 
-			$all_chunks[$index]['url'] = add_query_arg(
+			$all_chunks[ $index ]['url'] = add_query_arg(
 				'ver',
 				$version,
 				$chunk['url']
 			);
 
-			if (! isset($chunk['deps'])) {
+			if ( ! isset( $chunk['deps'] ) ) {
 				continue;
 			}
 
-			$deps_data = [];
+			$deps_data = array();
 
-			foreach ($chunk['deps'] as $dep_id) {
-				if (! isset($wp_scripts->registered[$dep_id])) {
+			foreach ( $chunk['deps'] as $dep_id ) {
+				if ( ! isset( $wp_scripts->registered[ $dep_id ] ) ) {
 					continue;
 				}
 
-				$src = $wp_scripts->registered[$dep_id]->src;
+				$src = $wp_scripts->registered[ $dep_id ]->src;
 
 				// Follow approach from do_item() in /wp-includes/class-wp-scripts.php
 				if (
-					! preg_match('|^(https?:)?//|', $src)
+					! preg_match( '|^(https?:)?//|', $src )
 					&&
 					! (
 						$wp_scripts->content_url
 						&&
-						str_starts_with($src, $wp_scripts->content_url)
+						0 === strpos( $src, $wp_scripts->content_url )
 					)
 				) {
 					$src = $wp_scripts->base_url . $src;
 				}
 
-				$deps_data[$dep_id] = $src;
+				$deps_data[ $dep_id ] = $src;
 			}
 
-			$all_chunks[$index]['deps_data'] = $deps_data;
+			$all_chunks[ $index ]['deps_data'] = $deps_data;
 		}
 
 		return $all_chunks;
 	}
 
-	public function get_prefix_title_actions($args = []) {
-		$args = wp_parse_args($args, [
-			'prefix' => '',
-			'areas' => []
-		]);
+	public function get_prefix_title_actions( $args = array() ) {
+		$args = wp_parse_args(
+			$args,
+			array(
+				'prefix' => '',
+				'areas'  => array(),
+			)
+		);
 
 		/**
 		 * Filters the global actions available for a Customizer prefix.
@@ -472,15 +487,15 @@ class Blocksy_Manager {
 		 */
 		return apply_filters(
 			'blocksy:options:prefix-global-actions',
-			[],
+			array(),
 			$args
 		);
 	}
 
 	public function get_conditions_overrides() {
-		$shop_cards_type = blocksy_get_theme_mod('shop_cards_type', 'type-1');
+		$shop_cards_type = blocksy_get_theme_mod( 'shop_cards_type', 'type-1' );
 
-		if ($shop_cards_type !== 'type-1' && $shop_cards_type !== 'type-2') {
+		if ( 'type-1' !== $shop_cards_type && 'type-2' !== $shop_cards_type ) {
 			$shop_cards_type = 'type-1';
 		}
 
@@ -493,15 +508,15 @@ class Blocksy_Manager {
 		 */
 		return apply_filters(
 			'blocksy:options:conditions:overrides',
-			[
+			array(
 				'product_view_type' => 'default-gallery',
-				'shop_cards_type' => $shop_cards_type,
-			]
+				'shop_cards_type'   => $shop_cards_type,
+			)
 		);
 	}
 
 	public function get_hooks() {
-		if (! $this->hooks) {
+		if ( ! $this->hooks ) {
 			$this->hooks = new \Blocksy\WpHooksManager();
 		}
 
@@ -509,7 +524,7 @@ class Blocksy_Manager {
 	}
 
 	public function boot_woocommerce_integration() {
-		if (class_exists('WooCommerce')) {
+		if ( class_exists( 'WooCommerce' ) ) {
 			$this->woocommerce = new \Blocksy\WooCommerce();
 		}
 

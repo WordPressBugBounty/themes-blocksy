@@ -118,9 +118,12 @@ if ( ! function_exists( 'blocksy_display_posts_pagination' ) ) {
 		) {
 			$label_button = blocksy_sanitize_html_for_display(
 				array(
-					'html' => blocksy_get_theme_mod(
-						$args['prefix'] . '_load_more_label',
-						__( 'Load More', 'blocksy' )
+					'html' => blocksy_translate_dynamic(
+						blocksy_get_theme_mod(
+							$args['prefix'] . '_load_more_label',
+							__( 'Load More', 'blocksy' )
+						),
+						$args['prefix'] . '_load_more_label'
 					),
 				)
 			);

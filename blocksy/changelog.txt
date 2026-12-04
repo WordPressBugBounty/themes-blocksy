@@ -1,3 +1,9 @@
+2.1.64: 2026-12-03
+- Improvement: Checkout page - prevent the classic checkout from freezing when its session nonce expires
+- Improvement: Header menu - refactor the responsive desktop menu to improve performance and resizing
+- Improvement: Multilingual - add a generic integration API for any translation plugin
+- Improvement: Search results - show the search term as plain text
+
 2.1.63: 2026-11-26
 - Improvement: Images - validate the posts slider ratio and image attribute values
 - Improvement: Imports - skip Blocksy options that cannot be fully checked

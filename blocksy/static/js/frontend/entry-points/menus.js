@@ -1,11 +1,74 @@
 import ctEvents from 'ct-events'
 import { getCurrentScreen } from '../helpers/current-screen'
+import { menuFitsIn } from '../header/menu-fits'
 
 const loadMenuEntry = () => import('../header/menu')
 
 const onlyWithSubmenus = (menu) =>
 	menu.querySelector('.menu-item-has-children') ||
 	menu.querySelector('.page_item_has_children')
+
+let isResponsiveMenuRequested = false
+let resizeObserver = null
+
+const observedElements = new WeakSet()
+
+const observeMenuLayout = (menus) => {
+	if (!resizeObserver) {
+		resizeObserver = new ResizeObserver(() => {
+			ctEvents.trigger('ct:header:responsive-menu:refresh')
+		})
+	}
+
+	menus
+		.map((menu) => [
+			menu.closest('[class*="ct-container"]'),
+			...menu
+				.closest('[data-row]')
+				.querySelectorAll('[data-items] > [data-id]')
+		])
+		.flat()
+		.filter((el) => el && !observedElements.has(el))
+		.filter((el) => !el.dataset.id || el.dataset.id.indexOf('menu') === -1)
+		.map((el) => {
+			observedElements.add(el)
+			resizeObserver.observe(el)
+		})
+}
+
+const menuFits = (menu) => {
+	const root = [...menu.children].find((el) => !el.matches('link, style'))
+
+	if (!root) {
+		return true
+	}
+
+	const items = [...root.children]
+		.map((item) => item.getBoundingClientRect())
+		.filter((rect) => rect.width > 0)
+
+	if (items.length === 0) {
+		return true
+	}
+
+	const first = items[0]
+	const last = items[items.length - 1]
+
+	return menuFitsIn({
+		menu: {
+			left: Math.min(first.left, last.left),
+			right: Math.max(first.right, last.right)
+		},
+		parent: menu.parentElement.getBoundingClientRect(),
+		neighbours: [
+			...menu
+				.closest('[data-row]')
+				.querySelectorAll('[data-items] > [data-id]')
+		]
+			.filter((el) => el !== menu)
+			.map((el) => el.getBoundingClientRect())
+	})
+}
 
 export const menuEntryPoints = [
 	{
@@ -14,86 +77,44 @@ export const menuEntryPoints = [
 				...document.querySelectorAll(
 					'header [data-device="desktop"] [data-id*="menu"] > .menu'
 				),
-				...document.querySelectorAll('.ct-header-account > ul'),
+				...document.querySelectorAll('.ct-header-account > ul')
 			].filter((menu) => onlyWithSubmenus(menu)),
 		load: () => import('../header/sub-menu-open-logic'),
-		events: ['ct:header:refresh-menu-submenus'],
+		events: ['ct:header:refresh-menu-submenus']
 	},
 
 	{
 		els: () => [
 			...document.querySelectorAll(
 				'header [data-device="desktop"] [data-id^="menu"][data-responsive]'
-			),
+			)
 		],
-		load: () => import('../header/responsive-desktop-menu'),
+		load: () => {
+			isResponsiveMenuRequested = true
+
+			return import('../header/responsive-desktop-menu')
+		},
 		events: ['ct:header:responsive-menu:refresh'],
-		condition: () => {
+		condition: ({ allEls }) => {
+			observeMenuLayout(allEls)
+
+			if (isResponsiveMenuRequested) {
+				return true
+			}
+
 			if (getCurrentScreen() !== 'desktop') {
 				return false
 			}
 
-			return [
-				...document.querySelectorAll(
-					'header [data-device="desktop"] [data-id^="menu"][data-responsive]'
-				),
-			].some((menu) => {
-				if (!menu.firstElementChild) {
-					return false
-				}
+			const overflowing = allEls.filter((menu) => !menuFits(menu))
 
-				const menuRect = menu.firstElementChild.getBoundingClientRect()
-
-				const allEls = [
-					...menu
-						.closest('[data-row]')
-						.querySelectorAll('[data-items] > [data-id]'),
-				]
-					.filter((el) => el !== menu)
-					.filter((el) => {
-						const elRect = el.getBoundingClientRect()
-
-						return [
-							menuRect,
-
-							...[...menu.firstElementChild.children].map(
-								(child) => child.getBoundingClientRect()
-							),
-						].some((rect) => {
-							const intersectsLeftEdge =
-								elRect.left < rect.left &&
-								elRect.right > rect.left
-
-							const intersectsRightEdge =
-								elRect.right > rect.right &&
-								elRect.left < rect.right
-
-							const isInside =
-								elRect.left > rect.left &&
-								elRect.right < rect.right
-
-							return (
-								intersectsLeftEdge ||
-								intersectsRightEdge ||
-								isInside
-							)
-						})
-					})
-
-				const parentRect = menu.parentElement.getBoundingClientRect()
-
-				const fitsLeftSide = menuRect.left > parentRect.left
-				const fitsRightSide = menuRect.right < parentRect.right
-
-				const fits =
-					fitsLeftSide && fitsRightSide && allEls.length === 0
-
-				if (fits) {
+			allEls
+				.filter((menu) => !overflowing.includes(menu))
+				.map((menu) => {
 					menu.dataset.responsive = 'yes'
-				}
+				})
 
-				return !fits
-			})
-		},
-	},
+			return overflowing.length > 0
+		}
+	}
 ]

@@ -207,7 +207,7 @@ foreach ( $hero_elements as $index => $single_hero_element ) {
 						'Search Results for %1$s',
 						'blocksy'
 					),
-					get_search_query()
+					blocksy_sanitize_search_query( get_search_query() )
 				);
 			}
 		}

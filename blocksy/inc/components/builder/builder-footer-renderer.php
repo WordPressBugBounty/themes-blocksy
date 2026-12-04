@@ -5,20 +5,20 @@ class Blocksy_Footer_Builder_Render extends Blocksy_Builder_Render {
 		return 'footer';
 	}
 
-	public function contains_item($item, $is_primary = false) {
-		if (is_customize_preview()) {
+	public function contains_item( $item, $is_primary = false ) {
+		if ( is_customize_preview() ) {
 			// return true;
 		}
 
-		if ($is_primary) {
-			return ! $this->is_row_empty($item);
+		if ( $is_primary ) {
+			return ! $this->is_row_empty( $item );
 		}
 
 		$section = $this->get_current_section();
 
-		foreach (array_values($section['rows']) as $row) {
-			foreach ($row['columns'] as $single_column) {
-				if (in_array($item, $single_column)) {
+		foreach ( array_values( $section['rows'] ) as $row ) {
+			foreach ( $row['columns'] as $single_column ) {
+				if ( in_array( $item, $single_column ) ) {
 					return true;
 				}
 			}
@@ -31,34 +31,37 @@ class Blocksy_Footer_Builder_Render extends Blocksy_Builder_Render {
 		$content = '';
 
 		$footer = $this->get_current_section();
-		$atts = $footer['settings'];
+		$atts   = $footer['settings'];
 
-		foreach ($this->get_current_section()['rows'] as $row) {
-			$content .= $this->render_row($row);
+		foreach ( $this->get_current_section()['rows'] as $row ) {
+			$content .= $this->render_row( $row );
 		}
 
 		return blocksy_html_tag(
 			'footer',
 			array_merge(
-				[
-					'id' => 'footer',
-					'class' => 'ct-footer' . (blocksy_akg('footer_container_structure', $atts, 'fixed') === 'boxed' ? ' ct-container': ''),
-					'data-id' => $this->get_short_section_id()
-				],
-				blocksy_schema_org_definitions('footer', [
-					'array' => true
-				])
+				array(
+					'id'      => 'footer',
+					'class'   => 'ct-footer' . ( blocksy_akg( 'footer_container_structure', $atts, 'fixed' ) === 'boxed' ? ' ct-container' : '' ),
+					'data-id' => $this->get_short_section_id(),
+				),
+				blocksy_schema_org_definitions(
+					'footer',
+					array(
+						'array' => true,
+					)
+				)
 			),
 			$content
 		);
 	}
 
-	public function render_row($row) {
-		if ($this->is_row_empty($row)) {
+	public function render_row( $row ) {
+		if ( $this->is_row_empty( $row ) ) {
 			return '';
 		}
 
-		$row_config = $this->get_item_config_for($row['id']);
+		$row_config = $this->get_item_config_for( $row['id'] );
 
 		$simplified_id = str_replace(
 			'-row',
@@ -66,126 +69,134 @@ class Blocksy_Footer_Builder_Render extends Blocksy_Builder_Render {
 			$row['id']
 		);
 
-		$atts = $this->get_item_data_for($row['id']);
+		$atts = $this->get_item_data_for( $row['id'] );
 
-		$count = count($row['columns']);
+		$count = count( $row['columns'] );
 
-		$data_stack = [];
-		$columns = $this->get_normalized_columns_layout($count, $atts);
+		$data_stack = array();
+		$columns    = $this->get_normalized_columns_layout( $count, $atts );
 
-		if ($count >= 2 && $count <= 6) {
-			if ($columns['tablet'] === 'initial') {
+		if ( $count >= 2 && $count <= 6 ) {
+			if ( 'initial' === $columns['tablet'] ) {
 				$data_stack[] = 'tablet';
 			}
 
-			if ($columns['mobile'] === 'initial') {
+			if ( 'initial' === $columns['mobile'] ) {
 				$data_stack[] = 'mobile';
 			}
 		}
 
-		$data_grid = [];
+		$data_grid = array();
 
-		if ($count > 1) {
-			if (! in_array('tablet', $data_stack)) {
+		if ( $count > 1 ) {
+			if ( ! in_array( 'tablet', $data_stack ) ) {
 				$data_grid[] = 'md';
 			}
 
-			if (! in_array('mobile', $data_stack)) {
+			if ( ! in_array( 'mobile', $data_stack ) ) {
 				$data_grid[] = 'sm';
 			}
 
-			if (! empty($data_grid)) {
-				$data_grid = ['data-columns-divider' => implode(':', $data_grid)];
+			if ( ! empty( $data_grid ) ) {
+				$data_grid = array( 'data-columns-divider' => implode( ':', $data_grid ) );
 			}
 		}
 
 		$container_class = 'ct-container';
 
-		$footer = $this->get_current_section();
+		$footer      = $this->get_current_section();
 		$footer_atts = $footer['settings'];
 
 		if (
-			blocksy_default_akg('footerRowWidth', $atts, 'fixed') !== 'fixed'
+			blocksy_default_akg( 'footerRowWidth', $atts, 'fixed' ) !== 'fixed'
 			||
-			blocksy_akg('footer_container_structure', $footer_atts, 'fixed') === 'fluid'
+			blocksy_akg( 'footer_container_structure', $footer_atts, 'fixed' ) === 'fluid'
 		) {
 			$container_class = 'ct-container-fluid';
 		}
 
-		if (blocksy_akg('footer_container_structure', $footer_atts, 'fixed') === 'boxed') {
+		if ( blocksy_akg( 'footer_container_structure', $footer_atts, 'fixed' ) === 'boxed' ) {
 			$container_class = 'ct-container-auto';
 		}
 
-		$row_divider_output = [];
+		$row_divider_output = array();
 
 		$visibility_classes = blocksy_visibility_classes(
 			blocksy_default_akg(
 				'footerRowVisibility',
 				$atts,
-				[
+				array(
 					'desktop' => true,
-					'tablet' => true,
-					'mobile' => true,
-				]
+					'tablet'  => true,
+					'mobile'  => true,
+				)
 			)
 		);
 
-		if (! empty($visibility_classes)) {
+		if ( ! empty( $visibility_classes ) ) {
 			$row_divider_output['class'] = $visibility_classes;
 		}
 
-		$row_container_attr = array_merge([
-			'data-row' => $simplified_id,
-		], $row_divider_output, (
-			is_customize_preview() ? [
-				'data-item-label' => $row_config['config']['name'],
-				'data-shortcut' => 'border',
+		$row_container_attr = array_merge(
+			array(
+				'data-row' => $simplified_id,
+			),
+			$row_divider_output,
+			(
+			is_customize_preview() ? array(
+				'data-item-label'        => $row_config['config']['name'],
+				'data-shortcut'          => 'border',
 				'data-shortcut-location' => $this->get_customizer_location_for(
 					$row['id']
 				),
-			] : []
-		), (
-			[]
-		));
+			) : array()
+			),
+			(
+			array()
+			)
+		);
 
-		$columns_wrapper_attr = array_merge([
-			'class' => $container_class
-		], $data_grid);
+		$columns_wrapper_attr = array_merge(
+			array(
+				'class' => $container_class,
+			),
+			$data_grid
+		);
 
-		$result = '<div ' . blocksy_attr_to_html($row_container_attr) . '>';
-		$result .= '<div ' . blocksy_attr_to_html($columns_wrapper_attr) . '>';
+		$result  = '<div ' . blocksy_attr_to_html( $row_container_attr ) . '>';
+		$result .= '<div ' . blocksy_attr_to_html( $columns_wrapper_attr ) . '>';
 
-		foreach ($row['columns'] as $index => $column) {
-			$items = $this->render_items_collection($column);
+		foreach ( $row['columns'] as $index => $column ) {
+			$items = $this->render_items_collection( $column );
 
 			$column_id = '';
 
-			$column_attr = [];
+			$column_attr = array();
 
 			$column_attr['data-column'] = '';
 
-			if (count($column) > 0) {
-				$column_attr['data-column'] = $this->get_original_id($column[0]);
+			if ( count( $column ) > 0 ) {
+				$column_attr['data-column'] = $this->get_original_id( $column[0] );
 
 				if (
-					$this->get_original_id($column[0])
-					!== $this->shorten_id($column[0])
+					$this->get_original_id( $column[0] )
+					!== $this->shorten_id( $column[0] )
 				) {
-					$column_attr['data-column'] .= ':' . $this->shorten_id($column[0]);
+					$column_attr['data-column'] .= ':' . $this->shorten_id( $column[0] );
 				}
 
 				if (
-					strpos($column[0], 'widget-area') !== false
+					strpos( $column[0], 'widget-area' ) !== false
 					&&
 					is_customize_preview()
 				) {
-					$column_attr['data-shortcut'] = 'border-dashed';
-					$column_attr['data-shortcut-location'] = $this->get_customizer_location_for($column[0]);
+					$column_attr['data-shortcut']          = 'border-dashed';
+					$column_attr['data-shortcut-location'] = $this->get_customizer_location_for( $column[0] );
 				}
 			}
 
-			if (strpos($column_attr['data-column'], 'widget-area') !== false) {
-				$atts = $this->get_item_data_for($column[0]);
+			if ( strpos( $column_attr['data-column'], 'widget-area' ) !== false ) {
+				$atts = $this->get_item_data_for( $column[0] );
 
 				$widgets_link_type = blocksy_akg(
 					'widgets_link_type',
@@ -193,13 +204,13 @@ class Blocksy_Footer_Builder_Render extends Blocksy_Builder_Render {
 					'inherit'
 				);
 
-				if ($widgets_link_type !== 'inherit') {
+				if ( 'inherit' !== $widgets_link_type ) {
 					$column_attr['data-link'] = $widgets_link_type;
 				}
 			}
 
-			if (! empty(trim($items))) {
-				$result .= '<div ' . blocksy_attr_to_html($column_attr) . '>';
+			if ( ! empty( trim( $items ) ) ) {
+				$result .= '<div ' . blocksy_attr_to_html( $column_attr ) . '>';
 				$result .= $items;
 				$result .= '</div>';
 			} else {
@@ -224,14 +235,14 @@ class Blocksy_Footer_Builder_Render extends Blocksy_Builder_Render {
 	 * middle-row/dynamic-styles.php so the divider gate stays aligned with the
 	 * actual rendered grid.
 	 */
-	public function get_normalized_columns_layout($count, $atts) {
-		$default_columns = [
+	public function get_normalized_columns_layout( $count, $atts ) {
+		$default_columns = array(
 			'desktop' => 'initial',
-			'tablet' => 'initial',
-			'mobile' => 'initial',
-		];
+			'tablet'  => 'initial',
+			'mobile'  => 'initial',
+		);
 
-		if ($count >= 2 && $count <= 6) {
+		if ( $count >= 2 && $count <= 6 ) {
 			$default_columns['desktop'] = 'repeat(' . $count . ', 1fr)';
 		}
 
@@ -246,38 +257,38 @@ class Blocksy_Footer_Builder_Render extends Blocksy_Builder_Render {
 			$default_columns
 		);
 
-		$small_screen_choices = ['initial', 'repeat(2, 1fr)'];
+		$small_screen_choices = array( 'initial', 'repeat(2, 1fr)' );
 
-		if (! in_array($columns['tablet'], $small_screen_choices)) {
+		if ( ! in_array( $columns['tablet'], $small_screen_choices ) ) {
 			$columns['tablet'] = 'initial';
 		}
 
-		if (! in_array($columns['mobile'], $small_screen_choices)) {
+		if ( ! in_array( $columns['mobile'], $small_screen_choices ) ) {
 			$columns['mobile'] = 'initial';
 		}
 
 		return $columns;
 	}
 
-	public function is_row_empty($row) {
-		if (! is_array($row)) {
-			$row = $this->get_primary_item($row);
+	public function is_row_empty( $row ) {
+		if ( ! is_array( $row ) ) {
+			$row = $this->get_primary_item( $row );
 		}
 
-		if (! isset($row['columns'])) {
+		if ( ! isset( $row['columns'] ) ) {
 			return true;
 		}
 
-		if (count($row['columns']) === 0) {
+		if ( count( $row['columns'] ) === 0 ) {
 			return true;
 		}
 
-		foreach ($row['columns'] as $column) {
-			if (!is_array($column)) {
+		foreach ( $row['columns'] as $column ) {
+			if ( ! is_array( $column ) ) {
 				continue;
 			}
 
-			if (! empty($column)) {
+			if ( ! empty( $column ) ) {
 				return false;
 			}
 		}
@@ -285,64 +296,79 @@ class Blocksy_Footer_Builder_Render extends Blocksy_Builder_Render {
 		return true;
 	}
 
-	private function render_items_collection($items) {
+	private function render_items_collection( $items ) {
 		$result = '';
 
-		foreach ($items as $item) {
-			$result .= $this->render_single_item($item);
+		foreach ( $items as $item ) {
+			$result .= $this->render_single_item( $item );
 		}
 
 		return $result;
 	}
 
-	public function render_single_item($item_id) {
+	public function render_single_item( $item_id ) {
 		$item = null;
 
 		$registered_items = blocksy_manager()
 			->builder
-			->get_registered_items_by($this->get_section_type());
+			->get_registered_items_by( $this->get_section_type() );
 
-		foreach ($registered_items as $single_item) {
-			if ($single_item['id'] === $this->get_original_id($item_id)) {
+		foreach ( $registered_items as $single_item ) {
+			if ( $single_item['id'] === $this->get_original_id( $item_id ) ) {
 				$item = $single_item;
 				break;
 			}
 		}
 
-		if (! $item) {
+		if ( ! $item ) {
 			return '';
 		}
 
 		return blocksy_render_view(
-			$item['path'] . '/view.php',
-			[
+			/**
+			 * Filters the path of the view a footer item renders with.
+			 *
+			 * The dynamic portion of the hook name, `$item_id`, refers to the id of the
+			 * placed item, with its clone suffix (e.g. `menu`, `menu~a1b2c`).
+			 *
+			 * @since 2.1.64
+			 *
+			 * @param string $path Absolute path of the item's view.php.
+			 */
+			apply_filters(
+				'blocksy:footer:item-view-path:' . $item_id,
+				$item['path'] . '/view.php'
+			),
+			array(
 				'panel_type' => 'footer',
-				'atts' => $this->get_item_data_for($item_id),
+				'atts'       => $this->get_item_data_for( $item_id ),
 				'section_id' => $this->get_current_section_id(),
-				'attr' => array_merge([
-					'data-id' => $this->shorten_id($item_id),
-				], (
-					is_customize_preview() ? [
-						'data-item-label' => $item['config']['name'],
-						'data-shortcut' => $item['config']['shortcut_style'],
-						'data-shortcut-location' => $this->get_customizer_location_for($item_id)
-					] : []
-				)),
-				'item_id' => $item_id
-			]
+				'attr'       => array_merge(
+					array(
+						'data-id' => $this->shorten_id( $item_id ),
+					),
+					(
+					is_customize_preview() ? array(
+						'data-item-label'        => $item['config']['name'],
+						'data-shortcut'          => $item['config']['shortcut_style'],
+						'data-shortcut-location' => $this->get_customizer_location_for( $item_id ),
+					) : array()
+					)
+				),
+				'item_id'    => $item_id,
+			)
 		);
 	}
 
-	public function get_primary_item($id) {
+	public function get_primary_item( $id ) {
 		$builder_value = $this->get_current_section();
 
-		foreach ($builder_value['rows'] as $row) {
-			if ($row['id'] === $id) {
+		foreach ( $builder_value['rows'] as $row ) {
+			if ( $row['id'] === $id ) {
 				return $row;
 			}
 		}
 
-		return [];
+		return array();
 	}
 }
-
