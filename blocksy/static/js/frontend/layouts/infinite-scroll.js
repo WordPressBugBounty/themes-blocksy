@@ -1,6 +1,7 @@
 import InfiniteScroll from 'infinite-scroll'
 import { watchLayoutContainerForReveal } from '../animated-element'
 import { setLoaderState } from '../helpers/set-loader-state'
+import { isSameOrigin } from '../helpers/is-same-origin'
 import ctEvents from 'ct-events'
 
 const generateQuerySelector = (el) => {
@@ -111,6 +112,16 @@ InfiniteScroll.prototype.bindHistoryAppendEvents = function (isBind) {
 	}
 
 	window[addRemove]('pagehide', this.pageHideHandler)
+}
+
+const loadNextPage = InfiniteScroll.prototype.loadNextPage
+
+InfiniteScroll.prototype.loadNextPage = function () {
+	if (this.canLoad && !isSameOrigin(this.getAbsolutePath())) {
+		return
+	}
+
+	return loadNextPage.call(this)
 }
 
 export const mount = (paginationContainer, { event } = {}) => {

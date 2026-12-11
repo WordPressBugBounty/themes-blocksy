@@ -12,7 +12,7 @@
  *
  * @see     https://woocommerce.com/document/template-structure/
  * @package WooCommerce\Templates
- * @version 11.3.0
+ * @version 11.4.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -217,7 +217,7 @@ $image_ratio = blocksy_get_theme_mod( 'cart_page_image_ratio', '1/1' );
 									echo apply_filters( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 										'woocommerce_cart_item_remove_link',
 										blocksy_safe_sprintf(
-											'<a role="button" href="%s" class="remove" aria-label="%s" data-product_id="%s" data-product_sku="%s">
+											'<a role="button" href="%s" class="remove" rel="nofollow" aria-label="%s" data-product_id="%s" data-product_sku="%s">
 												<svg class="ct-icon" width="10px" height="10px" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6,0l0,1.2H1.2v2.4h21.6V1.2h-8.4l0-1.2H9.6z M2.8,6l1.8,15.9C4.8,23.1,5.9,24,7.1,24h9.9c1.2,0,2.2-0.9,2.4-2.1L21.2,6H2.8z"></path></svg>
 											</a>',
 											esc_url( wc_get_cart_remove_url( $cart_item_key ) ),
@@ -265,7 +265,7 @@ $image_ratio = blocksy_get_theme_mod( 'cart_page_image_ratio', '1/1' );
 								echo apply_filters( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 									'woocommerce_cart_item_remove_link',
 									blocksy_safe_sprintf(
-										'<a href="%s" class="remove" aria-label="%s" data-product_id="%s" data-product_sku="%s">
+										'<a href="%s" class="remove" rel="nofollow" aria-label="%s" data-product_id="%s" data-product_sku="%s">
 											<svg class="ct-icon" width="10px" height="10px" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6,0l0,1.2H1.2v2.4h21.6V1.2h-8.4l0-1.2H9.6z M2.8,6l1.8,15.9C4.8,23.1,5.9,24,7.1,24h9.9c1.2,0,2.2-0.9,2.4-2.1L21.2,6H2.8z"></path></svg>
 										</a>',
 										esc_url( wc_get_cart_remove_url( $cart_item_key ) ),

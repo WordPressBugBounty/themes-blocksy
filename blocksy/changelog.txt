@@ -1,3 +1,12 @@
+2.1.65: 2026-12-10
+- Improvement: Pagination - load more and infinite scroll load only pages from the same site
+- Improvement: Posts excerpt - run shortcodes only in manual and custom excerpts
+- Improvement: Single product gallery - show lightbox videos at full width on mobile
+- Improvement: Wishlist, Compare and Cart Reserved Timer - fewer requests on cached pages
+- Improvement: WooCommerce - update cart and mini-cart templates for WooCommerce 11.4
+- Fix: Customizer - preserve responsive color values when saving
+- Fix: WooCommerce - improve add-to-cart visibility detection on short pages
+
 2.1.64: 2026-12-03
 - Improvement: Checkout page - prevent the classic checkout from freezing when its session nonce expires
 - Improvement: Header menu - refactor the responsive desktop menu to improve performance and resizing

@@ -1,6 +1,12 @@
 import $script from 'scriptjs'
+import ctEvents from 'ct-events'
 
 import { handleTrigger } from './frontend/dynamic-chunks/triggers'
+import {
+	getStampMarker,
+	isStampMarkerKnown,
+	readStampMarker
+} from './frontend/dynamic-chunks/stamp-marker'
 
 let loadedChunks = {}
 let intersectionObserver = null
@@ -19,7 +25,7 @@ export const loadDynamicChunk = (chunkId) => {
 			resolve({ chunk: loadedChunks[chunk.id], isInitial: false })
 		} else {
 			loadedChunks[chunk.id] = {
-				state: 'loading',
+				state: 'loading'
 			}
 
 			if (chunk.global_data) {
@@ -60,7 +66,7 @@ export const loadDynamicChunk = (chunkId) => {
 									depsResolve()
 									resolve({
 										chunk: loadedChunks[chunk.id],
-										isInitial: true,
+										isInitial: true
 									})
 								})
 								return
@@ -115,36 +121,73 @@ const loadChunkWithPayload = (chunk, payload = {}, el = null) => {
 		})
 }
 
+const mountChunkByStamp = (chunk) => {
+	if (chunk.hasStampListener) {
+		return
+	}
+
+	chunk.hasStampListener = true
+
+	chunk.stamp.events.map((eventName) =>
+		ctEvents.on(eventName, () =>
+			loadChunkWithPayload(chunk, { eventName }, document.body)
+		)
+	)
+
+	const marker = getStampMarker({
+		stamp: chunk.stamp,
+		cookie: document.cookie
+	})
+
+	if (
+		isStampMarkerKnown({
+			stamp: chunk.stamp,
+			marker,
+			storedMarker: readStampMarker(chunk.stamp.key),
+			cookie: document.cookie
+		})
+	) {
+		return
+	}
+
+	loadChunkWithPayload(chunk, { marker }, document.body)
+}
+
 const addChunkToIntersectionObserver = (chunk) => {
 	if (!window.IntersectionObserver) {
 		return
 	}
 
 	if (!intersectionObserver) {
-		intersectionObserver = new IntersectionObserver((entries) => {
-			entries.map(({ boundingClientRect, target, isIntersecting }) => {
-				const chunk = target.__chunk__
+		intersectionObserver = new IntersectionObserver(
+			(entries) => {
+				entries.map(
+					({ boundingClientRect, target, intersectionRatio }) => {
+						const chunk = target.__chunk__
 
-				if (!isIntersecting && boundingClientRect.y > 0) {
-					return
-				}
+						if (intersectionRatio < 1 && boundingClientRect.y > 0) {
+							return
+						}
 
-				let state = `target-before-bottom`
+						let state = `target-before-bottom`
 
-				if (!isIntersecting && boundingClientRect.y < 0) {
-					state = 'target-after-bottom'
-				}
+						if (intersectionRatio < 1 && boundingClientRect.y < 0) {
+							state = 'target-after-bottom'
+						}
 
-				if (
-					state === 'target-before-bottom' &&
-					!loadedChunks[chunk.id]
-				) {
-					return
-				}
+						if (
+							state === 'target-before-bottom' &&
+							!loadedChunks[chunk.id]
+						) {
+							return
+						}
 
-				loadChunkWithPayload(chunk, { state, target }, chunk.el)
-			})
-		})
+						loadChunkWithPayload(chunk, { state, target }, chunk.el)
+					}
+				)
+			},
+			{ threshold: 1 }
+		)
 	}
 
 	;[...document.querySelectorAll(chunk.selector)].map((el) => {
@@ -190,8 +233,8 @@ export const mountDynamicChunks = () => {
 				? trigger
 				: {
 						trigger,
-						selector: chunk.selector,
-				  }
+						selector: chunk.selector
+					}
 		})
 
 		const shouldDoInitialMount =
@@ -200,12 +243,16 @@ export const mountDynamicChunks = () => {
 			// Or if we have initial mount trigger. Other triggers will still work.
 			triggers.find((t) => t.trigger === 'initial-mount')
 
-		if (shouldDoInitialMount) {
+		if (shouldDoInitialMount && chunk.stamp) {
+			mountChunkByStamp(chunk)
+		}
+
+		if (shouldDoInitialMount && !chunk.stamp) {
 			loadChunkWithPayload(chunk, null)
 		}
 
 		triggers.map((trigger) => {
-            // It's a special trigger. Do nothing here.
+			// It's a special trigger. Do nothing here.
 			if (trigger.trigger === 'initial-mount') {
 				return
 			}

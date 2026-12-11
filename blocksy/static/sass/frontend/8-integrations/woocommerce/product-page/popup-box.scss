@@ -1,3 +1,5 @@
+@use "../../../1-helpers/functions";
+
 .woocommerce-product-gallery__trigger {
 	position: absolute;
 	z-index: 9;
@@ -39,6 +41,10 @@
 	max-width: 150vh;
 	aspect-ratio: 16/9;
 	transform: translateY(-50%);
+
+	@include functions.media-breakpoint-down(sm) {
+		inset-inline: 0;
+	}
 
 	video, iframe {
 		position: absolute;

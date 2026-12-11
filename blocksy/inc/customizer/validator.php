@@ -47,13 +47,28 @@ if ( ! function_exists( 'blocksy_validate_for' ) ) {
 				return $option['value'];
 			}
 
-			foreach ( $input as $single_color ) {
-				if ( ! isset( $single_color['color'] ) ) {
+			$values_to_validate = array( $input );
+
+			if ( ! empty( $option['responsive'] ) ) {
+				$values_to_validate = array_intersect_key(
+					blocksy_expand_responsive_value( $input ),
+					array_flip( array( 'desktop', 'tablet', 'mobile' ) )
+				);
+			}
+
+			foreach ( $values_to_validate as $colors ) {
+				if ( ! is_array( $colors ) ) {
 					return $option['value'];
 				}
 
-				if ( ! blocksy_validate_color( $single_color['color'] ) ) {
-					return $option['value'];
+				foreach ( $colors as $single_color ) {
+					if (
+						! isset( $single_color['color'] )
+						||
+						! blocksy_validate_color( $single_color['color'] )
+					) {
+						return $option['value'];
+					}
 				}
 			}
 		}

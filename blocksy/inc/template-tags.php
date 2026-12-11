@@ -105,7 +105,13 @@ if ( ! function_exists( 'blocksy_entry_excerpt' ) ) {
 
 		$excerpt = null;
 
+		$has_shortcodes = false;
+
 		if ( 'excerpt' === $args['source'] ) {
+			if ( $has_native_excerpt ) {
+				$has_shortcodes = true;
+			}
+
 			if ( ! $is_product ) {
 				if ( $has_native_excerpt ) {
 					$excerpt = $post_excerpt;
@@ -176,6 +182,8 @@ if ( ! function_exists( 'blocksy_entry_excerpt' ) ) {
 		}
 
 		if ( 'custom' === $args['source'] ) {
+			$has_shortcodes = true;
+
 			ob_start();
 			blocksy_trim_excerpt( $args['custom_exceprt'], $args['length'] );
 			$excerpt = ob_get_clean();
@@ -183,11 +191,15 @@ if ( ! function_exists( 'blocksy_entry_excerpt' ) ) {
 			$excerpt = blocksy_get_excerpt_output( $excerpt );
 		}
 
-		if ( $args['skip_container'] ) {
-			return $excerpt_additions . do_shortcode( $excerpt );
+		if ( $has_shortcodes ) {
+			$excerpt = do_shortcode( $excerpt );
 		}
 
-		$result = $excerpt_additions . do_shortcode( $excerpt );
+		if ( $args['skip_container'] ) {
+			return $excerpt_additions . $excerpt;
+		}
+
+		$result = $excerpt_additions . $excerpt;
 
 		return blocksy_html_tag(
 			$args['container_tag'],
