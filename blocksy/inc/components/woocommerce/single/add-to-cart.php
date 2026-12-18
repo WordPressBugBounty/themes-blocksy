@@ -7,44 +7,46 @@ class WooCommerceAddToCart {
 
 	private $finalize_action_name = '';
 
-	private $handled_product_ids = [];
+	private $handled_product_ids = array();
 
-	private $actions = [
-		[
-			'action' => 'woocommerce_before_add_to_cart_form',
-			'priority' => 10
-		],
+	private $actions = array(
+		array(
+			'action'   => 'woocommerce_before_add_to_cart_form',
+			'priority' => 10,
+		),
 
-		[
-			'action' => 'woocommerce_before_add_to_cart_quantity',
-			'priority' => PHP_INT_MAX
-		],
+		array(
+			'action'   => 'woocommerce_before_add_to_cart_quantity',
+			'priority' => PHP_INT_MAX,
+		),
 
-		[
-			'action' => 'woocommerce_before_add_to_cart_button',
-			'priority' => PHP_INT_MAX
-		],
+		array(
+			'action'   => 'woocommerce_before_add_to_cart_button',
+			'priority' => PHP_INT_MAX,
+		),
 
-		[
-			'action' => 'woocommerce_after_add_to_cart_button',
-			'priority' => 100
-		]
-	];
+		array(
+			'action'   => 'woocommerce_after_add_to_cart_button',
+			'priority' => PHP_INT_MIN,
+		),
+	);
 
-	private $filters = [
-		[
-			'action' => 'blocksy:woocommerce:single-product:post-class'
-		]
-	];
+	private $filters = array(
+		array(
+			'action' => 'blocksy:woocommerce:single-product:post-class',
+		),
+	);
 
 	public function __construct() {
-		$this->attach_hooks([
-			'exclude' => [
-				'woocommerce_after_add_to_cart_button'
-			]
-		]);
+		$this->attach_hooks(
+			array(
+				'exclude' => array(
+					'woocommerce_after_add_to_cart_button',
+				),
+			)
+		);
 
-		if (isset($_REQUEST['blocksy_add_to_cart'])) {
+		if ( isset( $_REQUEST['blocksy_add_to_cart'] ) ) {
 			add_filter(
 				'woocommerce_add_to_cart_redirect',
 				'__return_false'
@@ -53,25 +55,30 @@ class WooCommerceAddToCart {
 
 		// TODO: maybe extract block watcher in a separate class and use from one
 		// single place, in case we will need to detect more of them.
-		add_filter('pre_render_block', function ($pre_render, $parsed_block, $parent_block) {
-			if ($parsed_block['blockName'] === 'woocommerce/add-to-cart-form') {
-				global $blocksy_detect_woo_block_render;
+		add_filter(
+			'pre_render_block',
+			function ( $pre_render, $parsed_block ) {
+				if ( 'woocommerce/add-to-cart-form' === $parsed_block['blockName'] ) {
+					global $blocksy_detect_woo_block_render;
 
-				$blocksy_detect_woo_block_render = true;
-			}
+					$blocksy_detect_woo_block_render = true;
+				}
 
-			return $pre_render;
-		}, 10, 3);
+				return $pre_render;
+			},
+			10,
+			2
+		);
 
 		// Make sure we process response exactly same way as Woo does. In the
 		// exact point of time.
 		//
 		// https://github.com/woocommerce/woocommerce/blob/9f26128dc2a223d5b9e5482e6a41b5052bfc91c4/plugins/woocommerce/includes/class-wc-ajax.php#L30
-		add_action('template_redirect', [$this, 'do_wc_ajax'], 0);
+		add_action( 'template_redirect', array( $this, 'do_wc_ajax' ), 0 );
 	}
 
 	public function do_wc_ajax() {
-		if (! isset($_REQUEST['blocksy_add_to_cart'])) {
+		if ( ! isset( $_REQUEST['blocksy_add_to_cart'] ) ) {
 			return;
 		}
 
@@ -81,7 +88,7 @@ class WooCommerceAddToCart {
 		// wp_doing_ajax() to detect mini-cart context and display custom field data.
 		//
 		// https://wordpress.org/plugins/advanced-product-fields-for-woocommerce/
-		add_filter('wp_doing_ajax', '__return_true');
+		add_filter( 'wp_doing_ajax', '__return_true' );
 
 		ob_start();
 		wc_print_notices();
@@ -91,26 +98,27 @@ class WooCommerceAddToCart {
 		woocommerce_mini_cart();
 		$mini_cart = ob_get_clean();
 
-		$data = [
-			'notices' => $notices,
+		$data = array(
+			'notices'   => $notices,
 			'fragments' => apply_filters(
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 				'woocommerce_add_to_cart_fragments',
-				[
+				array(
 					'div.widget_shopping_cart_content' => '<div class="widget_shopping_cart_content">' . $mini_cart . '</div>',
-				]
+				)
 			),
-			'cart_hash' => WC()->cart->get_cart_hash()
-		];
+			'cart_hash' => WC()->cart->get_cart_hash(),
+		);
 
-		wp_send_json_success($data);
+		wp_send_json_success( $data );
 	}
 
-	private function product_was_handled($product) {
-		if (! $product instanceof \WC_Product) {
+	private function product_was_handled( $product ) {
+		if ( ! $product instanceof \WC_Product ) {
 			return false;
 		}
 
-		return in_array($product->get_id(), $this->handled_product_ids);
+		return in_array( $product->get_id(), $this->handled_product_ids, true );
 	}
 
 	private function output_cart_action_open() {
@@ -129,7 +137,7 @@ class WooCommerceAddToCart {
 		global $blocksy_detect_woo_block_render;
 
 		if (
-			isset($blocksy_detect_woo_block_render)
+			isset( $blocksy_detect_woo_block_render )
 			&&
 			$blocksy_detect_woo_block_render
 		) {
@@ -143,38 +151,50 @@ class WooCommerceAddToCart {
 		 *
 		 * @param array $attr Key-value pairs of HTML attributes applied to the cart actions wrapper.
 		 */
-		$attr = apply_filters('blocksy:woocommerce:cart-actions:attr', [
-			'class' => 'ct-cart-actions'
-		]);
+		$attr = apply_filters(
+			'blocksy:woocommerce:cart-actions:attr',
+			array(
+				'class' => 'ct-cart-actions',
+			)
+		);
 
-		if (blocksy_woo_has_ajax_add_to_cart()) {
+		if ( blocksy_woo_has_ajax_add_to_cart() ) {
 			$attr['data-add-to-cart'] = 'ajax';
 		}
 
-		echo '<div ' . blocksy_attr_to_html($attr) . '>';
+		echo '<div ' . blocksy_attr_to_html( $attr ) . '>';
 
-		$this->attach_hooks([
-			'only' => [
-				'woocommerce_after_add_to_cart_button'
-			]
-		]);
+		/**
+		 * Fires at the start of the single product cart actions wrapper, before the quantity input and the add to cart button.
+		 *
+		 * @since 2.1.66
+		 */
+		do_action( 'blocksy:woocommerce:cart-actions:start' );
+
+		$this->attach_hooks(
+			array(
+				'only' => array(
+					'woocommerce_after_add_to_cart_button',
+				),
+			)
+		);
 	}
 
 	public function finalize_add_to_cart() {
 		global $product;
 
-		if ($this->product_was_handled($product)) {
+		if ( $this->product_was_handled( $product ) ) {
 			return;
 		}
 
-		if (! $product) {
+		if ( ! $product ) {
 			return;
 		}
 
 		// On single product pages we know for sure that there's only one
 		// product that needs handling. On other pages or during AJAX requests,
 		// we need to make sure that we don't handle the same product twice.
-		if (blocksy_manager()->screen->is_product()) {
+		if ( blocksy_manager()->screen->is_product() ) {
 			$this->detach_hooks();
 		} else {
 			$this->handled_product_ids[] = $product->get_id();
@@ -182,7 +202,7 @@ class WooCommerceAddToCart {
 
 		remove_action(
 			$this->finalize_action_name,
-			[$this, 'finalize_add_to_cart'],
+			array( $this, 'finalize_add_to_cart' ),
 			50
 		);
 	}
@@ -191,10 +211,11 @@ class WooCommerceAddToCart {
 		global $product;
 		global $root_product;
 
-		if ($this->product_was_handled($product)) {
+		if ( $this->product_was_handled( $product ) ) {
 			return;
 		}
 
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 		$root_product = $product;
 	}
 
@@ -202,22 +223,22 @@ class WooCommerceAddToCart {
 		global $product;
 		global $root_product;
 
-		if ($this->product_was_handled($product)) {
+		if ( $this->product_was_handled( $product ) ) {
 			return;
 		}
 
-		if (! $root_product) {
+		if ( ! $root_product ) {
 			return;
 		}
 
 		if (
-			! $root_product->is_type('simple')
+			! $root_product->is_type( 'simple' )
 			&&
-			! $root_product->is_type('variation')
+			! $root_product->is_type( 'variation' )
 			&&
-			! $root_product->is_type('variable')
+			! $root_product->is_type( 'variable' )
 			&&
-			! $this->check_product_type($root_product)
+			! $this->check_product_type( $root_product )
 		) {
 			return;
 		}
@@ -232,9 +253,9 @@ class WooCommerceAddToCart {
 		// in finalize logic already.
 		//
 		// This happened for Free Downloads WooCommerce Pro plugin.
-		if (blocksy_manager()->screen->is_product()) {
+		if ( blocksy_manager()->screen->is_product() ) {
 			$this->finalize_action_name = 'woocommerce_before_add_to_cart_button';
-			add_action($this->finalize_action_name, [$this, 'finalize_add_to_cart'], 50);
+			add_action( $this->finalize_action_name, array( $this, 'finalize_add_to_cart' ), 50 );
 		}
 	}
 
@@ -242,18 +263,18 @@ class WooCommerceAddToCart {
 		global $product;
 		global $root_product;
 
-		if ($this->product_was_handled($product)) {
+		if ( $this->product_was_handled( $product ) ) {
 			return;
 		}
 
-		if (! $root_product) {
+		if ( ! $root_product ) {
 			return;
 		}
 
 		if (
-			! $root_product->is_type('grouped')
+			! $root_product->is_type( 'grouped' )
 			&&
-			! $root_product->is_type('external')
+			! $root_product->is_type( 'external' )
 		) {
 			return;
 		}
@@ -264,38 +285,38 @@ class WooCommerceAddToCart {
 	public function woocommerce_after_add_to_cart_button() {
 		global $product;
 
-		if ($this->product_was_handled($product)) {
+		if ( $this->product_was_handled( $product ) ) {
 			return;
 		}
 
-		if (! $product) {
+		if ( ! $product ) {
 			return;
 		}
 
 		if (
-			! $product->is_type('simple')
+			! $product->is_type( 'simple' )
 			&&
-			! $product->is_type('variable')
+			! $product->is_type( 'variable' )
 			&&
-			! $product->is_type('grouped')
+			! $product->is_type( 'grouped' )
 			&&
-			! $product->is_type('external')
+			! $product->is_type( 'external' )
 			&&
-			! $this->check_product_type($product)
+			! $this->check_product_type( $product )
 		) {
 			return;
 		}
 
 		if (
 			(
-				$product->is_type('simple')
+				$product->is_type( 'simple' )
 				||
-				$product->is_type('variable')
+				$product->is_type( 'variable' )
 				||
-				$this->check_product_type($product)
+				$this->check_product_type( $product )
 			)
 			&&
-			! did_action('woocommerce_before_add_to_cart_quantity')
+			! did_action( 'woocommerce_before_add_to_cart_quantity' )
 		) {
 			return;
 		}
@@ -303,36 +324,42 @@ class WooCommerceAddToCart {
 		global $blocksy_detect_woo_block_render;
 
 		if (
-			isset($blocksy_detect_woo_block_render)
+			isset( $blocksy_detect_woo_block_render )
 			&&
 			$blocksy_detect_woo_block_render
 		) {
 			return;
 		}
 
-		echo '</div>';
+		/**
+		 * Fires at the end of the single product cart actions wrapper, after the add to cart button.
+		 *
+		 * @since 2.1.66
+		 */
+		do_action( 'blocksy:woocommerce:cart-actions:end' );
 
+		echo '</div>';
 	}
 
-	public function blocksy_woocommerce_single_product_post_class($classes) {
+	public function blocksy_woocommerce_single_product_post_class( $classes ) {
 		global $product;
 
 		if (
 			(
-				function_exists('blocksy_has_product_specific_layer')
+				function_exists( 'blocksy_has_product_specific_layer' )
 				&&
-				! blocksy_has_product_specific_layer('product_add_to_cart')
+				! blocksy_has_product_specific_layer( 'product_add_to_cart' )
 			)
 			||
-			$product->is_type('external')
+			$product->is_type( 'external' )
 		) {
 			return $classes;
 		}
 
-		if (! empty($this->finalize_action_name)) {
+		if ( ! empty( $this->finalize_action_name ) ) {
 			remove_action(
 				$this->finalize_action_name,
-				[$this, 'finalize_add_to_cart'],
+				array( $this, 'finalize_add_to_cart' ),
 				50
 			);
 		}
@@ -342,20 +369,20 @@ class WooCommerceAddToCart {
 
 		add_action(
 			$this->finalize_action_name,
-			[$this, 'finalize_add_to_cart'],
+			array( $this, 'finalize_add_to_cart' ),
 			50
 		);
 
 		return $classes;
 	}
 
-	public function check_product_type($product) {
-		$allowed_custom_product_types = [
+	public function check_product_type( $product ) {
+		$allowed_custom_product_types = array(
 			'subscription',
 			'variable-subscription',
-			'woosb'
-		];
+			'woosb',
+		);
 
-		return in_array($product->get_type(), $allowed_custom_product_types);
+		return in_array( $product->get_type(), $allowed_custom_product_types, true );
 	}
 }

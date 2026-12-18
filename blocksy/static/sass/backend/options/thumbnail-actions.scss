@@ -1,21 +1,23 @@
 :where(
-	[class*='ct-attachment'],
-	.editor-post-featured-image__container,
-	[class*='acf-admin'] #set-post-thumbnail,
-	.woocommerce-admin-page #set-post-thumbnail,
-	.woocommerce-admin-page #product_images_container,
-	.post-type-product.block-editor-page #product_images_container,
-	.wc-variation-gallery-field__hero,
-	.wc-variation-gallery-thumb
+	[class*='ct-attachment'] .thumbnail,
+	.ct-attachment-featured-image,
+	:is([class*='acf-admin'], .woocommerce-admin-page) #set-post-thumbnail,
+	.post-type-product #product_images_container .product_images > li.image,
+	.wc-variation-gallery-field__hero
 ) {
 
-	ul.actions {
-		display: flex !important;
+	&:is(:hover, :focus-within) {
+		--actions-visibility: 1;
+	}
+
+	> ul.actions {
+		display: var(--actions-display, flex) !important;
 		padding: 0 !important;
-		margin: 0 !important;
+		margin: 0;
 		position: absolute;
+		z-index: 1;
 		top: var(--actions-top-spacing, 10px) !important;
-		bottom: var(--actions-bottom-spacing, initial) !important;
+		bottom: var(--actions-bottom-spacing, initial);
 		inset-inline-end: var(--actions-right-spacing, 10px) !important;
 		overflow: hidden;
 		border-radius: 3px;
@@ -29,9 +31,8 @@
 			align-items: center;
 			position: relative;
 			z-index: 1;
-			margin: 0 !important;
+			margin: 0;
 			margin-inline-start: -1px !important;
-			float: none !important;
 
 			> * {
 				display: flex !important;
@@ -57,12 +58,13 @@
 					background: transparent !important;
 				}
 
-				&:hover {
+				&:is(:hover, :focus-visible) {
 					color: #fff;
 					background: var(--ui-accent-color);
 				}
 
 				&:focus {
+					outline: none;
 					box-shadow: none;
 				}
 			}
@@ -78,58 +80,44 @@
 			}
 		}
 
-		.edit-button {
-			&:before {
-				content: '\f464';
-			}
+		.edit-button:before {
+			content: '\f464';
 		}
 
-		.delete,
-		.remove-button {
-			&:before {
-				content: '\f335' !important;
-			}
+		.delete:before {
+			content: '\f335' !important;
 		}
 
 		.ct-media-video-modal-trigger {
-			.ct-loader-path {
+
+			.ct-loader-path,
+			&.loading .ct-play-path {
 				visibility: hidden;
 			}
 
-			&.loading {
-				.ct-play-path {
-					visibility: hidden;
-				}
-
-				.ct-loader-path {
-					visibility: visible;
-				}
+			&.loading .ct-loader-path {
+				visibility: visible;
 			}
 		}
 	}
 }
 
-:where(
-	[class*='ct-attachment'] .thumbnail,
-	.editor-post-featured-image__container,
-	[class*='acf-admin'] #set-post-thumbnail,
-	.woocommerce-admin-page #set-post-thumbnail,
-	.woocommerce-admin-page #product_images_container ul li,
-	.post-type-product.block-editor-page #product_images_container ul li,
-	.wc-variation-gallery-field__hero,
-	.wc-variation-gallery-thumb
-) {
-
-	&:hover {
-		ul.actions {
-			opacity: 1;
-		}
-	}
+.ct-attachment-featured-image,
+:is([class*='acf-admin'], .woocommerce-admin-page) #set-post-thumbnail {
+	position: relative;
 }
 
-[class*='acf-admin'] #set-post-thumbnail,
-.woocommerce-admin-page #set-post-thumbnail {
-	position: relative;
+.ct-attachment-featured-image {
+
+	// remove native "x" button
+	&:has(> ul.actions) .media-edit__expanded-actions {
+		display: none;
+	}
+
+	// hide actions for the previous image while WordPress uploads its replacement
+	&:has(.media-edit__picker-button[aria-disabled='true']) {
+		--actions-display: none;
+	}
 }
 
 .woocommerce-admin-page #product_images_container ul.actions {

@@ -103,6 +103,16 @@ if ( ! function_exists( 'blocksy_entry_excerpt' ) ) {
 		// Check for woo product ( wysiwyg editor )
 		$is_product = 'product' === $post->post_type;
 
+		if (
+			$is_product
+			&&
+			'custom' !== $args['source']
+			&&
+			post_password_required( $post )
+		) {
+			return '';
+		}
+
 		$excerpt = null;
 
 		$has_shortcodes = false;

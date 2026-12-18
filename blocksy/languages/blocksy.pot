@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-10 14:37+0000\n"
+"POT-Creation-Date: 2026-12-17 21:29+0000\n"
 "Project-Id-Version: undefined\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-KeywordsList: __;_e;_ex:1,2c;_n:1,2;_n_noop:1,2;_nx:1,2,4c;"
@@ -198,21 +198,21 @@ msgid ""
 msgstr ""
 
 #. translators: 1: span open 2: Name of current post. Only visible to screen readers 3: span closing
-#: inc/template-tags.php:156, inc/components/single/content-helpers.php:276
+#: inc/template-tags.php:166, inc/components/single/content-helpers.php:276
 msgid "Continue reading%1$s \"%2$s\"%3$s"
 msgstr ""
 
 #. translators: post title
-#: inc/template-tags.php:521
+#: inc/template-tags.php:531
 msgid "Previous %s"
 msgstr ""
 
 #. translators: post title
-#: inc/template-tags.php:558
+#: inc/template-tags.php:568
 msgid "Next %s"
 msgstr ""
 
-#: inc/template-tags.php:724, inc/options/single-elements/related-posts.php:19,
+#: inc/template-tags.php:734, inc/options/single-elements/related-posts.php:19,
 #: inc/options/single-elements/related-posts.php:168
 msgid "Related Posts"
 msgstr ""
@@ -1113,15 +1113,20 @@ msgid ""
 "option if you use a SEO plugin and let it do the work."
 msgstr ""
 
-#: inc/options/engagement/social-accounts.php:28,
-#: inc/options/engagement/social-accounts.php:34
+#: inc/options/engagement/social-accounts.php:32
 msgid "Social Network Accounts"
 msgstr ""
 
 #: inc/options/engagement/social-accounts.php:36
-msgid ""
-"Easily link your social media accounts and display them throughout your "
-"website, with the various elements provided in the customizer."
+msgid "Search networks"
+msgstr ""
+
+#: inc/options/engagement/social-accounts.php:37
+msgid "Clear search"
+msgstr ""
+
+#: inc/options/engagement/social-accounts.php:38
+msgid "No matching networks."
 msgstr ""
 
 #: inc/options/general/back-to-top.php:19
@@ -3211,7 +3216,7 @@ msgstr ""
 #: inc/options/woocommerce/single-product-layers.php:425,
 #: inc/options/woocommerce/single-product-layers.php:488,
 #: inc/components/woocommerce/single/additional-actions-layer.php:107,
-#: inc/components/woocommerce/single/single-modifications.php:135
+#: inc/components/woocommerce/single/single-modifications.php:177
 msgid "Bottom Spacing"
 msgstr ""
 
@@ -4600,7 +4605,7 @@ msgid "Money Back Guarantee"
 msgstr ""
 
 #: inc/options/woocommerce/single-product-tabs.php:5,
-#: inc/components/woocommerce/single/single-modifications.php:126
+#: inc/components/woocommerce/single/single-modifications.php:168
 msgid "Product Tabs"
 msgstr ""
 

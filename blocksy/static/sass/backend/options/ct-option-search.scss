@@ -1,0 +1,49 @@
+.ct-option-search {
+	position: relative;
+
+	> svg {
+		position: absolute;
+		inset-block: 0;
+		inset-inline-start: 9px;
+		margin-block: auto;
+		fill: currentColor;
+		opacity: 0.65;
+		pointer-events: none;
+	}
+
+	input[type="text"] {
+		--padding: 3px 30px 3px 28px;
+	}
+
+	button {
+		position: absolute;
+		inset-block: 1px;
+		inset-inline-end: 1px;
+		inline-size: calc(var(--ui-input-height, 30px) - 2px);
+		display: grid;
+		place-items: center;
+		color: inherit;
+		cursor: pointer;
+
+		svg {
+			width: 24px;
+			height: 24px;
+			fill: currentColor;
+			opacity: 0.65;
+		}
+
+		&:hover,
+		&:focus-visible {
+			color: var(--ui-accent-color);
+
+			svg {
+				opacity: 1;
+			}
+		}
+	}
+}
+
+.ct-option-search-empty {
+	font-size: 12px;
+	line-height: 1.5;
+}

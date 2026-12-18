@@ -41,13 +41,7 @@ form.cart {
 	flex-wrap: wrap;
 	gap: 10px;
 
-	> * {
-		order: var(--item-order, 5);
-		flex: var(--item-flex, 0 1 auto);
-	}
-
 	.quantity {
-		--item-order: 1;
 		--quantity-height: var(--theme-button-min-height);
 
 		@include functions.media-breakpoint-down (xs) {
@@ -65,30 +59,27 @@ form.cart {
 	--theme-button-padding: 5px 20px;
 
 	.single_add_to_cart_button {
-		--item-order: 2;
-
 		@include functions.media-breakpoint-up (sm) {
-			--item-flex: var(--theme-button-flex, 1);
+			flex: var(--theme-button-flex, 1);
 		}
 
 		@include functions.media-breakpoint-down (xs) {
-			--item-flex: 1;
+			flex: 1;
 		}
 	}
 
 	.added_to_cart {
-		--item-order: 3;
 		--theme-button-text-initial-color: var(--theme-text-color);
 		--theme-button-text-hover-color: var(--theme-text-color);
 		--theme-button-background-initial-color: rgba(224,229,235,0.6);
 		--theme-button-background-hover-color: rgba(224,229,235,1);
 
 		@include functions.media-breakpoint-up (sm) {
-			--item-flex: var(--theme-button-flex, 1);
+			flex: var(--theme-button-flex, 1);
 		}
 
 		@include functions.media-breakpoint-down (xs) {
-			--item-flex: 0 1 100%;
+			flex: 0 1 100%;
 		}
 	}
 

@@ -82,6 +82,12 @@ function blocksy_is_post_viewable( $args = array() ) {
 		return false;
 	}
 
+	if ( 'attachment' === $post->post_type && 'inherit' === $post->post_status ) {
+		$parent = $post->post_parent ? get_post( $post->post_parent ) : null;
+
+		return ! $parent || blocksy_is_post_viewable( array( 'post' => $parent ) );
+	}
+
 	if ( 'publish' === $post->post_status ) {
 		return true;
 	}

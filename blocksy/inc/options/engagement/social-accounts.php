@@ -7,41 +7,36 @@
  * @package   Blocksy
  */
 
-$social_networks_options = [];
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Include scope, variables are local to blocksy_get_options().
 
-foreach (blocksy_get_social_networks_list() as $id => $network) {
-	$social_section_options[$id] = [
-		'label' => $network['label'],
-		'type' => 'text',
-		'design' => 'block',
-		'value' => '',
-		'setting' => [ 'transport' => 'postMessage' ],
-	];
+$social_section_options = array();
+$network_labels         = wp_list_pluck( blocksy_get_social_networks_list(), 'label' );
+natcasesort( $network_labels );
+
+foreach ( $network_labels as $id => $label ) {
+	$social_section_options[ $id ] = array(
+		'label'   => $label,
+		'type'    => 'text',
+		'design'  => 'block',
+		'value'   => '',
+		'setting' => array( 'transport' => 'postMessage' ),
+	);
 }
 
-$options = [
-	blocksy_rand_md5() => [
+$options = array( // phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UnusedVariable -- Read by the options loader.
+	blocksy_rand_md5()       => array(
 		'type' => 'ct-divider',
-	],
-	
-	'social_section_options' => [
-		'label' => __( 'Social Network Accounts', 'blocksy' ),
-		'type' => 'ct-panel',
-		'setting' => [ 'transport' => 'postMessage' ],
-		'inner-options' => [
-			[
-				blocksy_rand_md5() => [
-					'label' => __( 'Social Network Accounts', 'blocksy' ),
-					'type' => 'ct-title',
-					'desc' => __( 'Easily link your social media accounts and display them throughout your website, with the various elements provided in the customizer.', 'blocksy' ),
-				],
+	),
 
-				blocksy_rand_md5() => [
-					'type' => 'ct-divider',
-				],
-			],
-
-			$social_section_options
-		],
-	],
-];
+	'social_section_options' => array(
+		'label'         => __( 'Social Network Accounts', 'blocksy' ),
+		'type'          => 'ct-panel',
+		'setting'       => array( 'transport' => 'postMessage' ),
+		'search'        => array(
+			'label' => __( 'Search networks', 'blocksy' ),
+			'clear' => __( 'Clear search', 'blocksy' ),
+			'empty' => __( 'No matching networks.', 'blocksy' ),
+		),
+		'inner-options' => $social_section_options,
+	),
+);

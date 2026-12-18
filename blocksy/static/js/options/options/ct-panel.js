@@ -2,7 +2,7 @@ import {
 	createElement,
 	useContext,
 	useEffect,
-	createPortal,
+	createPortal
 } from '@wordpress/element'
 import classnames from 'classnames'
 import bezierEasing from 'bezier-easing'
@@ -62,9 +62,9 @@ export const PanelMetaWrapper = ({ id, option, getActualOption, value }) => {
 								h3.innerText.split('\n')[
 									h3.innerText.split('\n').length - 1
 								]
-						  }`
-						: '',
-				},
+							}`
+						: ''
+				}
 			})
 		} else {
 			if (
@@ -121,8 +121,10 @@ export const PanelMetaWrapper = ({ id, option, getActualOption, value }) => {
 
 				if (option.panelSecondLevel) {
 					panelsHelpers.openSecondLevel({
+						secondLevelPanelId: selfPanelId,
 						secondLevelTitleLabel: option.label,
 						secondLevelOptions: option['inner-options'],
+						secondLevelSearch: option.search
 					})
 
 					return
@@ -133,8 +135,8 @@ export const PanelMetaWrapper = ({ id, option, getActualOption, value }) => {
 				}
 
 				panelsHelpers.open(selfPanelId)
-			},
-		},
+			}
+		}
 	})
 }
 
@@ -151,7 +153,7 @@ const PanelContainer = ({ option, id, onChange, getValues, onChangeFor }) => {
 		panelsState,
 		panelsHelpers,
 		containerRef,
-		panelSecondLevelSprings,
+		panelSecondLevelSprings
 	} = useContext(PanelContext)
 
 	return containerRef.current &&
@@ -160,27 +162,27 @@ const PanelContainer = ({ option, id, onChange, getValues, onChangeFor }) => {
 				<Transition
 					items={panelsHelpers.isOpenFor(id)}
 					from={{
-						transform: `translateX(${transformValueForRtl(-100)}%)`,
+						transform: `translateX(${transformValueForRtl(-100)}%)`
 					}}
 					enter={{
-						transform: 'translateX(0%)',
+						transform: 'translateX(0%)'
 					}}
 					leave={
 						previousPanel === id
 							? {
-									transform: 'translateX(-100%)',
-							  }
+									transform: 'translateX(-100%)'
+								}
 							: {
 									transform: `translateX(${transformValueForRtl(
 										-100
-									)}%)`,
-							  }
+									)}%)`
+								}
 					}
 					config={(item, type) => ({
 						// delay: type === 'enter' ? 180 * 10 : 0,
 						// duration: 2000,
 						duration: 180,
-						easing: bezierEasing(0.645, 0.045, 0.355, 1),
+						easing: bezierEasing(0.645, 0.045, 0.355, 1)
 					})}
 					onRest={(isOpen) => {
 						panelsHelpers.stopTransitioning()
@@ -189,7 +191,7 @@ const PanelContainer = ({ option, id, onChange, getValues, onChangeFor }) => {
 							;[
 								...panelsHelpers
 									.getWrapperParent()
-									.querySelectorAll('.ct-tmp-panel-wrapper'),
+									.querySelectorAll('.ct-tmp-panel-wrapper')
 							].map((el) => {
 								setTimeout(() => {
 									if (!el.firstElementChild) {
@@ -208,10 +210,11 @@ const PanelContainer = ({ option, id, onChange, getValues, onChangeFor }) => {
 							;[
 								...panelsHelpers
 									.getWrapperParent()
-									.querySelectorAll('.ct-tmp-panel-wrapper'),
+									.querySelectorAll('.ct-tmp-panel-wrapper')
 							].map((el) => el.parentNode.removeChild(el))
 						}
-					}}>
+					}}
+				>
 					{(props, isOpen) => {
 						if (!isOpen) {
 							return null
@@ -228,9 +231,10 @@ const PanelContainer = ({ option, id, onChange, getValues, onChangeFor }) => {
 									'ct-customizer-panel ct-options-container',
 									{
 										'ct-panel-second-level':
-											panelsState.currentLevel === 2,
+											panelsState.currentLevel === 2
 									}
-								)}>
+								)}
+							>
 								<div>
 									<div className="customize-panel-actions">
 										<button
@@ -251,6 +255,7 @@ const PanelContainer = ({ option, id, onChange, getValues, onChangeFor }) => {
 									<div className="customizer-panel-content">
 										<OptionsPanel
 											purpose="customizer"
+											search={option.search}
 											onChange={(key, val) =>
 												onChangeFor(key, val)
 											}
@@ -288,7 +293,15 @@ const PanelContainer = ({ option, id, onChange, getValues, onChangeFor }) => {
 										<div className="customizer-panel-content">
 											{panelsState.secondLevelOptions && (
 												<OptionsPanel
+													key={
+														panelsState.secondLevelSearch
+															? `${panelsState.secondLevelPanelId}:${panelsState.currentLevel}`
+															: undefined
+													}
 													purpose="customizer"
+													search={
+														panelsState.secondLevelSearch
+													}
 													onChange={(key, val) =>
 														onChangeFor(key, val)
 													}
@@ -308,7 +321,7 @@ const PanelContainer = ({ option, id, onChange, getValues, onChangeFor }) => {
 				panelsHelpers
 					.getWrapperParent()
 					.querySelector('.ct-tmp-panel-wrapper')
-		  )
+			)
 		: null
 }
 
@@ -320,11 +333,11 @@ const Panel = ({
 	option,
 	value,
 	view = 'normal',
-	onChange,
+	onChange
 }) => {
 	const {
 		panelsState: { isOpen, isTransitioning },
-		panelsHelpers,
+		panelsHelpers
 	} = useContext(PanelContext)
 
 	if (view === 'simple') {
@@ -346,13 +359,15 @@ const Panel = ({
 			{option.disabled_notice && !isEnabled && (
 				<span
 					className="ct-option-notice"
-					data-tooltip-reveal="top:full">
+					data-tooltip-reveal="top:full"
+				>
 					<span className="ct-tooltip-trigger">
 						<svg
 							width="12"
 							height="12"
 							viewBox="0 0 10 10"
-							fill="rgba(80, 87, 94, 0.7)">
+							fill="rgba(80, 87, 94, 0.7)"
+						>
 							<path d="M5 0C2.237 0 0 2.237 0 5s2.237 5 5 5 5-2.237 5-5-2.237-5-5-5Zm.5 7.5h-1v-3h1v3Zm0-4h-1v-1h1v1Z" />
 						</svg>
 					</span>
@@ -367,7 +382,7 @@ const Panel = ({
 						onChange={onChange}
 						onClick={(e) => e.stopPropagation()}
 						option={{
-							behavior: option.switchBehavior || 'words',
+							behavior: option.switchBehavior || 'words'
 						}}
 					/>
 				)}
@@ -389,7 +404,7 @@ const Panel = ({
 }
 
 Panel.renderingConfig = {
-	design: 'inline',
+	design: 'inline'
 }
 
 Panel.MetaWrapper = PanelMetaWrapper

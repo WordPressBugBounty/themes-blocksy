@@ -8,11 +8,11 @@ import {
 	useRef,
 	useState,
 	useReducer,
-	useCallback,
+	useCallback
 } from '@wordpress/element'
 import {
 	getDeepLinkPanel,
-	removeDeepLink,
+	removeDeepLink
 } from '../../customizer/preview-events'
 import ctEvents from 'ct-events'
 
@@ -31,7 +31,7 @@ export const PanelContext = createContext({
 	currentLevel: 1,
 
 	secondLevelTitlePrefix: '',
-	secondLevelTitleLabel: '',
+	secondLevelTitleLabel: ''
 })
 
 const panelsReducer = (state, action) => {
@@ -53,9 +53,9 @@ const panelsReducer = (state, action) => {
 			currentLevel: 1,
 			...(state.isOpen
 				? {
-						previousPanel: state.isOpen,
-				  }
-				: {}),
+						previousPanel: state.isOpen
+					}
+				: {})
 		}
 	}
 
@@ -64,14 +64,14 @@ const panelsReducer = (state, action) => {
 
 		return {
 			...state,
-			titlePrefix,
+			titlePrefix
 		}
 	}
 
 	if (action.type === 'PANEL_RECEIVE_META') {
 		return {
 			...state,
-			...action.payload,
+			...action.payload
 		}
 	}
 
@@ -82,18 +82,20 @@ const panelsReducer = (state, action) => {
 			...state,
 
 			currentLevel: 2,
+			secondLevelPanelId: action.secondLevelPanelId,
+			secondLevelSearch: action.secondLevelSearch,
 
 			...(action.secondLevelOptions
 				? {
-						secondLevelOptions: action.secondLevelOptions,
-				  }
+						secondLevelOptions: action.secondLevelOptions
+					}
 				: {}),
 
 			...(action.secondLevelTitleLabel
 				? {
-						secondLevelTitleLabel: action.secondLevelTitleLabel,
-				  }
-				: {}),
+						secondLevelTitleLabel: action.secondLevelTitleLabel
+					}
+				: {})
 		}
 	}
 
@@ -105,8 +107,8 @@ const panelsReducer = (state, action) => {
 				: {
 						isTransitioning: state.isOpen,
 						isOpen: false,
-						currentLevel: 1,
-				  }),
+						currentLevel: 1
+					})
 		}
 	}
 
@@ -116,9 +118,9 @@ const panelsReducer = (state, action) => {
 			isTransitioning: false,
 			...(state.isOpen && state.isOpen !== state.previousPanel
 				? {
-						previousPanel: false,
-				  }
-				: {}),
+						previousPanel: false
+					}
+				: {})
 		}
 	}
 
@@ -130,23 +132,23 @@ const PanelLevel = ({
 	children,
 	containerRef,
 	parentContainerRef,
-	useRefsAsWrappers,
+	useRefsAsWrappers
 }) => {
 	const [panelsState, panelsDispatch] = useReducer(panelsReducer, {
 		isOpen: false,
-		isTransitioning: false,
+		isTransitioning: false
 	})
 
 	const [panelSecondLevelSprings, panelSecondLevelAnimationApi] = useSpring(
 		() => ({
 			from: {
-				x: '0%',
+				x: '0%'
 			},
 
 			config: {
 				duration: 180,
-				easing: bezierEasing(0.645, 0.045, 0.355, 1),
-			},
+				easing: bezierEasing(0.645, 0.045, 0.355, 1)
+			}
 		})
 	)
 
@@ -156,7 +158,7 @@ const PanelLevel = ({
 
 			if (!panelId) {
 				panelsDispatch({
-					type: 'PANEL_CLOSE',
+					type: 'PANEL_CLOSE'
 				})
 
 				return
@@ -164,7 +166,7 @@ const PanelLevel = ({
 
 			panelsDispatch({
 				type: 'PANEL_OPEN',
-				payload: { panelId },
+				payload: { panelId }
 			})
 		})
 
@@ -172,7 +174,7 @@ const PanelLevel = ({
 			setTimeout(() => {
 				panelsDispatch({
 					type: 'PANEL_OPEN',
-					payload: { panelId: getDeepLinkPanel() },
+					payload: { panelId: getDeepLinkPanel() }
 				})
 
 				removeDeepLink()
@@ -201,7 +203,7 @@ const PanelLevel = ({
 					open: (panelId) =>
 						panelsDispatch({
 							type: 'PANEL_OPEN',
-							payload: { panelId },
+							payload: { panelId }
 						}),
 
 					close: () => {
@@ -211,22 +213,22 @@ const PanelLevel = ({
 
 								onRest: () => {
 									panelsDispatch({
-										type: 'PANEL_CLOSE',
+										type: 'PANEL_CLOSE'
 									})
-								},
+								}
 							})
 
 							return
 						}
 
 						panelsDispatch({
-							type: 'PANEL_CLOSE',
+							type: 'PANEL_CLOSE'
 						})
 					},
 
 					stopTransitioning: () => {
 						panelsDispatch({
-							type: 'PANEL_FINISH_TRANSITIONING',
+							type: 'PANEL_FINISH_TRANSITIONING'
 						})
 					},
 
@@ -235,16 +237,16 @@ const PanelLevel = ({
 							? parentContainerRef.current
 							: containerRef.current.closest(
 									'[id="customize-theme-controls"]'
-							  ),
+								),
 
 					openSecondLevel: (args) => {
 						panelsDispatch({
 							type: 'PANEL_OPEN_SECOND_LEVEL',
-							...args,
+							...args
 						})
 
 						panelSecondLevelAnimationApi.start({
-							x: `${transformValueForRtl(50)}%`,
+							x: `${transformValueForRtl(50)}%`
 						})
 					},
 
@@ -253,9 +255,10 @@ const PanelLevel = ({
 							? containerRef.current
 							: containerRef.current.closest(
 									'.accordion-section-content'
-							  ),
-				},
-			}}>
+								)
+				}
+			}}
+		>
 			{children}
 		</PanelContext.Provider>
 	)

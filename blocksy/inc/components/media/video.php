@@ -8,6 +8,14 @@ if ( ! function_exists( 'blocksy_get_video_data' ) ) {
 			return $maybe_video;
 		}
 
+		if (
+			! blocksy_is_post_viewable( array( 'post' => $attachment_id ) )
+			&&
+			! current_user_can( 'edit_post', $attachment_id )
+		) {
+			return $maybe_video;
+		}
+
 		$maybe_new_video = blocksy_get_post_options( $attachment_id );
 
 		if ( $maybe_new_video ) {

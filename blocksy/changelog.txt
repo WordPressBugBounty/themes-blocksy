@@ -1,3 +1,14 @@
+2.1.66: 2026-12-17
+- Improvement: Customizer - add live search and alphabetical sorting to Social Network Accounts
+- Improvement: Dynamic CSS - automatically refresh cached styles when supported plugins are activated or deactivated
+- Improvement: Images with video - show the play button only when the video can be played
+- Improvement: Mini cart - keep the empty cart notice inside the drawer on product pages
+- Improvement: Product cards - hide the short description of password protected products
+- Improvement: Single product - prevent third-party buttons from stretching the Add to Cart button
+- Fix: Gutenberg Button block - prevent the colour picker from crashing the block in WordPress 7.2
+- Fix: Single product - make sure third-party code hooked after the product runs when using Elementor Pro templates
+- Fix: Single product gallery - restore thumbnail navigation in Elementor’s Single Product template preview
+
 2.1.65: 2026-12-10
 - Improvement: Pagination - load more and infinite scroll load only pages from the same site
 - Improvement: Posts excerpt - run shortcodes only in manual and custom excerpts

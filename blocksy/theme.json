@@ -77,25 +77,30 @@
 		"elements": {
 			"link": {
 				"typography": { 
-					"textDecoration": false 
+					"textDecoration": "" 
 				}
 			},
 			"button": {
 				"spacing": {
-					"padding": false
+					"padding": {
+						"top": "",
+						"right": "",
+						"bottom": "",
+						"left": ""
+					}
 				},
 				"border": {
-					"width": false
+					"width": ""
 				},
 				"color": {
-					"background": false,
-					"text": false
+					"background": "",
+					"text": ""
 				},
 				"typography": {
-					"fontFamily": false,
-					"fontSize": false,
-					"lineHeight": false,
-					"textDecoration": false
+					"fontFamily": "",
+					"fontSize": "",
+					"lineHeight": "",
+					"textDecoration": ""
 				}
 			}
 		},
