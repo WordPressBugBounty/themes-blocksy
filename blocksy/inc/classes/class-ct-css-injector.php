@@ -183,13 +183,14 @@ class Blocksy_Css_Injector {
 	}
 
 	// A single CSS declaration (`property: value`) can never legitimately
-	// contain `{`, `}` or `@`. Their presence means the value is trying to
-	// close its declaration block and open a new selector or at-rule — a
-	// stylesheet breakout from an attacker-controlled value. Inline-keyword
+	// contain `{`, `}`, `@` or `<`. Their presence means the value is trying
+	// to close its declaration block and open a new selector or at-rule, or to
+	// close the surrounding `<style>` element — a breakout from an
+	// attacker-controlled value. Inline-keyword
 	// rules are exempt (handled by the caller) because they are whole CSS
 	// chunks like @font-face / @media, not single declarations.
 	private function declaration_breaks_out( $declaration ) {
-		return preg_match( '/[{}@]/', $declaration ) === 1;
+		return preg_match( '/[{}@<]/', $declaration ) === 1;
 	}
 
 	/**

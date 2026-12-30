@@ -161,6 +161,11 @@ export const getSingleElementsVariables = () => ({
 		type: 'color:default',
 	},
 
+	...typographyOption({
+		id: `${prefix}_post_tags_font`,
+		selector: applyPrefixFor('.entry-tags-items', prefix),
+	}),
+
 	[`${prefix}_post_tags_border_radius`]: {
 		selector: applyPrefixFor('.entry-tags-items', prefix),
 		type: 'spacing',

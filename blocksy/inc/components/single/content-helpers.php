@@ -468,6 +468,8 @@ if ( ! function_exists( 'blocksy_single_content' ) ) {
 						)
 					)
 				) {
+					$show_hash = blocksy_get_theme_mod( $prefix . '_post_tags_show_hash', 'yes' ) === 'yes';
+
 					echo blocksy_html_tag(
 						'div',
 						array_merge(
@@ -486,7 +488,7 @@ if ( ! function_exists( 'blocksy_single_content' ) ) {
 							blocksy_get_categories_list(
 								array(
 									'taxonomy'       => $tax_to_check,
-									'before_each'    => '<span>#</span> ',
+									'before_each'    => $show_hash ? '<span>#</span> ' : '',
 									'has_term_class' => false,
 								)
 							)

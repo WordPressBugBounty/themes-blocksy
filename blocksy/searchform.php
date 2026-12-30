@@ -345,7 +345,7 @@ $inner_wrapper_class = implode( ' ', $inner_wrapper_classes );
 			<input
 				type="search" <?php echo $class_output; ?>
 				placeholder="<?php echo esc_attr( $placeholder ); ?>"
-				value="<?php echo get_search_query(); ?>"
+				value="<?php echo blocksy_escape_shortcode_brackets( get_search_query() ); ?>"
 				name="s"
 				autocomplete="off"
 				title="<?php echo __( 'Search for...', 'blocksy' ); ?>"

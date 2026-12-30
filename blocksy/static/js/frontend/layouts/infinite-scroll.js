@@ -2,6 +2,8 @@ import InfiniteScroll from 'infinite-scroll'
 import { watchLayoutContainerForReveal } from '../animated-element'
 import { setLoaderState } from '../helpers/set-loader-state'
 import { isSameOrigin } from '../helpers/is-same-origin'
+import { isHtmlResponse } from '../helpers/is-html-response'
+import { getNextPageTemplate } from '../helpers/get-next-page-template'
 import ctEvents from 'ct-events'
 
 const generateQuerySelector = (el) => {
@@ -124,6 +126,21 @@ InfiniteScroll.prototype.loadNextPage = function () {
 	return loadNextPage.call(this)
 }
 
+const onPageLoad = InfiniteScroll.prototype.onPageLoad
+
+// Anything that is not an HTML page counts as an empty one: nothing is
+// appended and loading stops, same as after the last page.
+InfiniteScroll.prototype.onPageLoad = function (body, path, response) {
+	return onPageLoad.call(
+		this,
+		isHtmlResponse(response)
+			? body
+			: document.implementation.createHTMLDocument(''),
+		path,
+		response
+	)
+}
+
 export const mount = (paginationContainer, { event } = {}) => {
 	let layoutEl = [...paginationContainer.parentNode.children]
 		.reduce(
@@ -162,31 +179,16 @@ export const mount = (paginationContainer, { event } = {}) => {
 
 	const nextEl = paginationContainer.querySelector('.next')
 
-	let pathParam = `${paginationSelector} .next`
-
-	if (nextEl && nextEl.href) {
-		const parsedHref = new URL(nextEl.href)
-		let hasTemplateParam = false
-
-		;[...parsedHref.searchParams.keys()].forEach((key) => {
-			if (key === 'paged' || key.endsWith('_paged')) {
-				parsedHref.searchParams.set(key, '{{#}}')
-				hasTemplateParam = true
-			}
-		})
-
-		// Pretty permalinks carry no paged param — without one the URL has no
-		// {{#}} template and the library would treat it as a CSS selector and
-		// throw. Keep the selector fallback in that case.
-		if (hasTemplateParam) {
-			pathParam = decodeURIComponent(parsedHref.toString())
-		}
-	}
+	// Pretty permalinks carry no paged param — without one the URL has no
+	// {{#}} template and the library would treat it as a CSS selector and
+	// throw. Keep the selector fallback in that case.
+	const template =
+		nextEl && nextEl.href ? getNextPageTemplate(nextEl.href) : null
 
 	let inf = new InfiniteScroll(layoutEl, {
 		// debug: true,
 		checkLastPage: `${paginationSelector} .next`,
-		path: pathParam,
+		path: template ? template.path : `${paginationSelector} .next`,
 		append: getAppendSelectorFor(layoutEl),
 		button:
 			paginationType === 'load_more'
@@ -256,6 +258,12 @@ export const mount = (paginationContainer, { event } = {}) => {
 			})
 		}
 	})
+
+	// The library looks for the template in the current address to find the page
+	// number, which fails when the same params are encoded differently there.
+	if (template && template.nextPage > 1) {
+		inf.pageIndex = template.nextPage - 1
+	}
 
 	paginationContainer.infiniteScroll = inf
 

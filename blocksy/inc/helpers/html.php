@@ -1,6 +1,33 @@
 <?php
 
 function blocksy_safe_antispambot( $string_with_email ) {
+	// Text that can contain HTML: only the email addresses outside of tags are
+	// obfuscated.
+	if (
+		false !== strpos( $string_with_email, '<' )
+		||
+		0 !== stripos( ltrim( $string_with_email ), 'mailto:' )
+	) {
+		$parts = wp_html_split( $string_with_email );
+
+		foreach ( $parts as $index => $part ) {
+			if ( 0 === strpos( $part, '<' ) ) {
+				continue;
+			}
+
+			// Same email pattern as in make_clickable(), core has no helper for it.
+			$parts[ $index ] = preg_replace_callback(
+				'/[.0-9a-z_+-]+@([0-9a-z-]+\.)+[0-9a-z]{2,}/i',
+				function ( $matches ) {
+					return antispambot( $matches[0] );
+				},
+				$part
+			);
+		}
+
+		return implode( '', $parts );
+	}
+
 	$mail_parts = wp_parse_url( $string_with_email );
 
 	// No reason in trying to obfuscate if there is no email passed in the
@@ -26,6 +53,10 @@ function blocksy_safe_antispambot( $string_with_email ) {
 
 	if ( ! empty( $mail_parts['query'] ) ) {
 		$result[] = '?' . $mail_parts['query'];
+	}
+
+	if ( ! empty( $mail_parts['fragment'] ) ) {
+		$result[] = '#' . $mail_parts['fragment'];
 	}
 
 	return implode( '', $result );
@@ -237,6 +268,38 @@ function blocksy_sanitize_html_for_display( $args = array() ) {
 	);
 
 	return wp_kses( $args['html'], $allowed_tags );
+}
+
+/**
+ * Keep brackets in request values from being parsed as shortcodes.
+ * Doesn't replace esc_html() or esc_url().
+ *
+ * @param string|array $value Value or list of values to escape.
+ * @param array        $args {
+ *     Optional. Escaping arguments.
+ *
+ *     @type string $context Where the value is printed, `text` or `url`. Default `text`.
+ * }
+ */
+function blocksy_escape_shortcode_brackets( $value, $args = array() ) {
+	$args = wp_parse_args(
+		$args,
+		array(
+			// text | url
+			'context' => 'text',
+		)
+	);
+
+	$replacements = array(
+		'text' => array( '&#091;', '&#093;' ),
+		'url'  => array( '%5B', '%5D' ),
+	);
+
+	return str_replace(
+		array( '[', ']' ),
+		$replacements[ $args['context'] ],
+		$value
+	);
 }
 
 function blocksy_get_sanitized_inline_svg( $file ) {

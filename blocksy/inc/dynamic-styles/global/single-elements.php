@@ -445,11 +445,25 @@ if (
 }
 
 // post tags
-if (
-	blocksy_get_theme_mod($prefix . '_has_post_tags', 'no') === 'yes'
-	&&
-	$prefix !== 'single_page'
-) {
+$has_post_tags = blocksy_get_theme_mod($prefix . '_has_post_tags', 'no') === 'yes';
+
+if ($has_post_tags) {
+	blocksy_output_font_css([
+		'font_value' => blocksy_get_theme_mod(
+			$prefix . '_post_tags_font',
+			blocksy_typography_default_values([
+				'size' => '14px',
+				'variation' => 'n5',
+			])
+		),
+		'css' => $css,
+		'tablet_css' => $tablet_css,
+		'mobile_css' => $mobile_css,
+		'selector' => blocksy_prefix_selector('.entry-tags-items', $prefix),
+	]);
+}
+
+if ($has_post_tags && $prefix !== 'single_page') {
 
 	$post_tags_alignment = blocksy_get_theme_mod($prefix . '_post_tags_alignment', 'CT_CSS_SKIP_RULE');
 

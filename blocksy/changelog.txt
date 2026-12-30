@@ -1,3 +1,12 @@
+2.1.67: 2026-12-29
+- Improvement: Anchor links - scroll to the correct position when the WordPress admin bar is visible
+- Improvement: Contacts module - obfuscate only email addresses in the contact text
+- Improvement: Dynamic Data and Posts blocks - validate separator and spacing values
+- Improvement: Pagination - load more and infinite scroll keep the next page address encoded
+- Improvement: Post Tags - add typography controls and an option to hide the # prefix
+- Improvement: Posts blocks - encode square brackets in pagination links
+- Fix: Mobile menu - correctly open submenus when the “Auto Expand Current Item” option is enabled
+
 2.1.66: 2026-12-17
 - Improvement: Customizer - add live search and alphabetical sorting to Social Network Accounts
 - Improvement: Dynamic CSS - automatically refresh cached styles when supported plugins are activated or deactivated

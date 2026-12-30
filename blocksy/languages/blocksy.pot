@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17 21:29+0000\n"
+"POT-Creation-Date: 2026-12-29 15:12+0000\n"
 "Project-Id-Version: undefined\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-KeywordsList: __;_e;_ex:1,2c;_n:1,2;_n_noop:1,2;_nx:1,2,4c;"
@@ -181,12 +181,12 @@ msgstr ""
 msgid "Failed to Copy"
 msgstr ""
 
-#: inc/manager.php:291, inc/components/menus.php:96,
-#: inc/components/menus.php:84, inc/components/menus.php:245
+#: inc/manager.php:291, inc/components/menus.php:114,
+#: inc/components/menus.php:102, inc/components/menus.php:267
 msgid "Expand dropdown menu"
 msgstr ""
 
-#: inc/manager.php:292
+#: inc/manager.php:292, inc/components/menus.php:28
 msgid "Collapse dropdown menu"
 msgstr ""
 
@@ -295,7 +295,7 @@ msgstr ""
 msgid "Color %s"
 msgstr ""
 
-#: inc/classes/screen-manager.php:234, inc/components/breadcrumbs.php:467,
+#: inc/classes/screen-manager.php:234, inc/components/breadcrumbs.php:470,
 #: inc/options/general/posts-listing.php:14, inc/options/posts/blog.php:20
 msgid "Blog"
 msgstr ""
@@ -358,7 +358,7 @@ msgstr ""
 msgid "Home"
 msgstr ""
 
-#: inc/components/breadcrumbs.php:113
+#: inc/components/breadcrumbs.php:114
 msgid "Searching for:"
 msgstr ""
 
@@ -366,15 +366,15 @@ msgstr ""
 msgid "404 Not found"
 msgstr ""
 
-#: inc/components/breadcrumbs.php:341, inc/components/breadcrumbs.php:699
+#: inc/components/breadcrumbs.php:344, inc/components/breadcrumbs.php:702
 msgid "No title"
 msgstr ""
 
-#: inc/components/breadcrumbs.php:398
+#: inc/components/breadcrumbs.php:401
 msgid "Shop"
 msgstr ""
 
-#: inc/components/breadcrumbs.php:715
+#: inc/components/breadcrumbs.php:718
 msgctxt "breadcrumb"
 msgid "Home"
 msgstr ""
@@ -384,7 +384,7 @@ msgstr ""
 msgid "Slide %s"
 msgstr ""
 
-#: inc/components/menus.php:509, inc/helpers/cpt.php:33,
+#: inc/components/menus.php:565, inc/helpers/cpt.php:33,
 #: inc/options/general/back-to-top.php:37,
 #: inc/options/general/breadcrumbs.php:12,
 #: inc/options/general/breadcrumbs.php:65, inc/options/general/meta.php:176,
@@ -1283,7 +1283,7 @@ msgstr ""
 #: inc/options/general/page-title.php:591,
 #: inc/options/single-elements/author-box.php:213,
 #: inc/options/single-elements/post-share-box.php:419,
-#: inc/options/single-elements/post-tags.php:140,
+#: inc/options/single-elements/post-tags.php:151,
 #: inc/options/single-elements/related-posts.php:592,
 #: inc/options/woocommerce/products-sorting.php:16,
 #: inc/options/woocommerce/results-count.php:21
@@ -1302,7 +1302,7 @@ msgstr ""
 #: inc/options/single-elements/post-nav.php:154,
 #: inc/options/single-elements/post-nav.php:171,
 #: inc/options/single-elements/post-share-box.php:429,
-#: inc/options/single-elements/post-tags.php:151,
+#: inc/options/single-elements/post-tags.php:162,
 #: inc/options/single-elements/related-posts.php:603,
 #: inc/options/woocommerce/products-sorting.php:28,
 #: inc/options/woocommerce/related-upsells.php:112,
@@ -1342,7 +1342,7 @@ msgstr ""
 #: inc/options/single-elements/post-nav.php:155,
 #: inc/options/single-elements/post-nav.php:172,
 #: inc/options/single-elements/post-share-box.php:430,
-#: inc/options/single-elements/post-tags.php:152,
+#: inc/options/single-elements/post-tags.php:163,
 #: inc/options/single-elements/related-posts.php:604,
 #: inc/options/woocommerce/products-sorting.php:29,
 #: inc/options/woocommerce/related-upsells.php:113,
@@ -1390,7 +1390,7 @@ msgstr ""
 #: inc/options/single-elements/post-nav.php:156,
 #: inc/options/single-elements/post-nav.php:173,
 #: inc/options/single-elements/post-share-box.php:431,
-#: inc/options/single-elements/post-tags.php:153,
+#: inc/options/single-elements/post-tags.php:164,
 #: inc/options/single-elements/related-posts.php:605,
 #: inc/options/woocommerce/products-sorting.php:30,
 #: inc/options/woocommerce/related-upsells.php:114,
@@ -1450,7 +1450,7 @@ msgstr ""
 #: inc/options/single-elements/featured-image.php:134,
 #: inc/options/single-elements/post-nav.php:181,
 #: inc/options/single-elements/post-share-box.php:639,
-#: inc/options/single-elements/post-tags.php:161,
+#: inc/options/single-elements/post-tags.php:172,
 #: inc/options/single-elements/related-posts.php:613,
 #: inc/options/woocommerce/archive-main.php:191,
 #: inc/options/woocommerce/card-product-elements.php:716,
@@ -1561,7 +1561,7 @@ msgstr ""
 #: inc/options/single-elements/post-share-box.php:529,
 #: inc/options/single-elements/post-share-box.php:588,
 #: inc/options/single-elements/post-share-box.php:617,
-#: inc/options/single-elements/post-tags.php:187,
+#: inc/options/single-elements/post-tags.php:198,
 #: inc/options/single-elements/related-posts.php:636,
 #: inc/options/single-elements/related-posts.php:705,
 #: inc/options/single-elements/related-posts.php:784,
@@ -2121,7 +2121,7 @@ msgstr ""
 #: inc/options/general/sidebar.php:480,
 #: inc/options/single-elements/author-box.php:506,
 #: inc/options/single-elements/featured-image.php:139,
-#: inc/options/single-elements/post-tags.php:223,
+#: inc/options/single-elements/post-tags.php:245,
 #: inc/options/woocommerce/single-product-gallery.php:277,
 #: inc/options/woocommerce/single-product-gallery.php:402,
 #: inc/panel-builder/header/button/options.php:814,
@@ -4035,7 +4035,7 @@ msgid "Bottom Box Spacing"
 msgstr ""
 
 #: inc/options/single-elements/post-share-box.php:400,
-#: inc/options/single-elements/post-tags.php:124,
+#: inc/options/single-elements/post-tags.php:135,
 #: inc/options/woocommerce/card-product-elements.php:656,
 #: inc/panel-builder/header/logo/options.php:332,
 #: inc/panel-builder/header/text/options.php:57
@@ -4043,14 +4043,14 @@ msgid "Content Alignment"
 msgstr ""
 
 #: inc/options/single-elements/post-share-box.php:444,
-#: inc/options/single-elements/post-tags.php:167,
+#: inc/options/single-elements/post-tags.php:178,
 #: inc/options/single-elements/related-posts.php:619,
 #: inc/options/woocommerce/related-upsells.php:151
 msgid "Module Title Font"
 msgstr ""
 
 #: inc/options/single-elements/post-share-box.php:453,
-#: inc/options/single-elements/post-tags.php:176,
+#: inc/options/single-elements/post-tags.php:187,
 #: inc/options/single-elements/related-posts.php:625
 msgid "Module Title Font Color"
 msgstr ""
@@ -4058,6 +4058,14 @@ msgstr ""
 #: inc/options/single-elements/post-tags.php:43,
 #: inc/options/single-elements/post-tags.php:50
 msgid "%s %s"
+msgstr ""
+
+#: inc/options/single-elements/post-tags.php:123
+msgid "Show # Before Tags"
+msgstr ""
+
+#: inc/options/single-elements/post-tags.php:235
+msgid "Tag Font"
 msgstr ""
 
 #: inc/options/single-elements/related-posts.php:118

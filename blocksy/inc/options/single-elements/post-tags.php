@@ -119,6 +119,17 @@ $options = [
 						]),
 					],
 
+					$prefix . 'post_tags_show_hash' => [
+						'label' => __('Show # Before Tags', 'blocksy'),
+						'type' => 'ct-switch',
+						'value' => 'yes',
+						'divider' => 'top',
+						'sync' => blocksy_sync_whole_page([
+							'prefix' => $sync_prefix,
+							'loader_selector' => '.entry-tags'
+						]),
+					],
+
 					$prefix . 'post_tags_alignment' => [
 						'type' => 'ct-radio',
 						'label' => __( 'Content Alignment', 'blocksy' ),
@@ -217,6 +228,17 @@ $options = [
 								]
 							],
 						],
+					],
+
+					$prefix . 'post_tags_font' => [
+						'type' => 'ct-typography',
+						'label' => __('Tag Font', 'blocksy'),
+						'sync' => 'live',
+						'divider' => 'top',
+						'value' => blocksy_typography_default_values([
+							'size' => '14px',
+							'variation' => 'n5',
+						]),
 					],
 
 					$prefix . 'post_tags_border_radius' => [

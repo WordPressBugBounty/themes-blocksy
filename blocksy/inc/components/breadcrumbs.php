@@ -101,18 +101,21 @@ class BreadcrumbsBuilder {
 
 			$page['type'] = '404';
 			$page['name'] = __( '404 Not found', 'blocksy' );
-			$page['url']  = blocksy_current_url();
+			$page['url']  = blocksy_escape_shortcode_brackets(
+				blocksy_current_url(),
+				array( 'context' => 'url' )
+			);
 
 			$return[] = $page;
 		} elseif ( is_search() ) {
 			$search = array();
 
-			$search_query = blocksy_sanitize_search_query( get_search_query() );
-
 			$search['type'] = 'search';
-			$search['name'] = __( 'Searching for:', 'blocksy' ) . ' ' . $search_query;
-			$s              = '?s=' . $search_query;
-			$search['url']  = home_url( '/' ) . $s;
+			$search['name'] = __( 'Searching for:', 'blocksy' ) . ' ' . blocksy_escape_shortcode_brackets( get_search_query() );
+			$search['url']  = blocksy_escape_shortcode_brackets(
+				home_url( '/' ) . '?s=' . get_search_query(),
+				array( 'context' => 'url' )
+			);
 
 			$return[] = $search;
 		} elseif ( is_front_page() ) {

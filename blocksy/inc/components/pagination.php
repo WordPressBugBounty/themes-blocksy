@@ -270,7 +270,12 @@ if ( ! function_exists( 'blocksy_display_posts_pagination' ) ) {
 			}
 		}
 
-		$links = paginate_links( $paginate_links_args );
+		// The links repeat the query of the current request, and block output goes
+		// through do_shortcode() afterwards.
+		$links = blocksy_escape_shortcode_brackets(
+			paginate_links( $paginate_links_args ),
+			array( 'context' => 'url' )
+		);
 
 		$arrow_links  = array( '', '' );
 		$proper_links = array();
